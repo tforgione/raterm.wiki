@@ -81,6 +81,17 @@ Video blocks have the usual player controls. Keys always go to the terminal,
 so use the controls (not `Space`) to pause. See [Rich output](Rich-output#videos)
 for how videos reach raterm.
 
+## Mouse in programs
+
+Programs that ask for mouse events (vim with `set mouse=a`, htop, tmux, mc...)
+get clicks, drags, motion and the wheel over the grid, in the SGR or legacy
+xterm encoding, with `Shift`, `Alt` and `Ctrl`. Hold `Shift` to select text
+with the mouse anyway.
+
+On the alternate screen, programs that do not ask for the mouse but keep the
+alternate scroll mode (less, man) get the wheel as arrow keys, three lines per
+notch.
+
 ## New windows
 
 The `new_window` action (not bound by default) opens another raterm window in
