@@ -61,8 +61,10 @@ Core → page:
   page sizes its spacers and drops the entries past the cap.
 - In a single batch, the core sends at most the last `WINDOW` entries that
   scrolled out: the older ones would be dropped by the page before being
-  shown. The page applies the same rule to the events of a frame. A flood of
-  output then costs the page per frame, not per line.
+  shown. While the page is busy, the events of the next batches wait and go
+  in a single call, trimmed by the same rule; the page applies it to the
+  events of a frame too. A flood of output then costs the page per frame, not
+  per line.
 - `{"type":"entries","entries":[{"entry":N,"line":…} | {"entry":N,"block":…}]}`
   answers a request of the page.
 - `{"type":"found","entry":N,"start":…,"end":…}`, or
