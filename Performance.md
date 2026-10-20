@@ -211,6 +211,7 @@ cargo build --release
 BENCH_MIB=4 extra/bench/bench.py run --only startup,latency,throughput --runs 5 --out bench-results
 BENCH_MIB=4 extra/bench/bench.py run --only scrollback --runs 2 --out bench-results
 extra/bench/charts/build.sh bench-results ../raterm.wiki/bench   # tables and charts
+extra/bench/page.py bench-results ../raterm.wiki/Performance.md  # this page
 ```
 
 `--terminals raterm,gnome-terminal,terminator,alacritty` selects the
