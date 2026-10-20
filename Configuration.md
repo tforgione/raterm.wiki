@@ -27,6 +27,8 @@ not go unnoticed.
 | `cursor.blink` | bool | `false` | |
 | `window.decorations` | bool | `true` | window title bar and borders |
 | `images.max_height` | integer | unset | maximum height of image, SVG and video blocks, in lines |
+| `blocks.font_family` | string | `"sans-serif"` | font of the text of Markdown and HTML blocks; their code uses `font.family` |
+| `blocks.font_size` | number | `12` | its size, in points; zooming applies to blocks created afterwards |
 | `markdown.max_width` | integer | `100` | width of the centered column of text of Markdown blocks, in columns; `0` for the whole width |
 | `keys` | table | | shortcuts, see below |
 
@@ -64,6 +66,10 @@ max_height = 30
 
 [markdown]
 max_width = 80
+
+[blocks]
+font_family = "Ubuntu"
+font_size = 13
 
 [keys]
 "ctrl+shift+e" = "new_window"
