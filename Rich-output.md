@@ -80,11 +80,29 @@ rat --md -            # from stdin
 | `--md`, `--html`, `--svg`, `--img`, `--video` | kind of the input, instead of guessing from the extension |
 | `--width N`, `--height N` | the `w` and `h` keys |
 | `--id NAME` | the `id` key |
+| `--allow-network` | download the http(s) images of a Markdown file, to inline them |
 | `--force` | emit the block even when `RATERM` is not set |
 
 Extensions: `.md`, `.markdown`, `.html`, `.htm`, `.svg`, `.png`, `.jpg`,
 `.jpeg`, `.gif`, `.webp`, `.mp4`, `.m4v`, `.webm`, `.mkv`, `.ogv`. Image and
 video formats are checked from the file's first bytes.
+
+### Images in Markdown
+
+Blocks can neither read files nor access the network, so `rat` inlines the
+images of a Markdown file as `data:` URLs before sending it:
+
+- local images, with paths relative to the Markdown file (or to the current
+  directory for stdin), absolute paths too;
+- with `--allow-network`, http(s) images, which `rat` downloads itself (10
+  seconds and 8 MiB at most each). It is opt-in: downloading the images of a
+  document you did not write tells their servers your address. raterm itself
+  never accesses the network.
+
+Code blocks and code spans are left alone, and images that cannot be read are
+left as they are, with a warning. The whole block stays within the 8 MiB
+limit. Images inlined by a script emitting the sequence itself must be inlined
+by that script the same way.
 
 Outside raterm, `rat` prints Markdown and HTML as is, and the path of images
 and videos.
