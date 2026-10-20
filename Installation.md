@@ -1,0 +1,52 @@
+# Installation
+
+raterm runs on Linux only, on X11 and Wayland. It is developed and tested on
+Arch Linux.
+
+## Dependencies
+
+- **WebKitGTK 4.1**, the web engine raterm displays everything with.
+- **GStreamer plugins**, for videos only: WebKitGTK plays media through
+  GStreamer, and the base plugins alone only read Ogg/Theora. `good` adds
+  MP4 and WebM (and VP8/VP9), `libav` adds H.264, the codec of most MP4 files.
+- **Rust**, a recent stable toolchain (edition 2024), to build it.
+
+On Arch Linux:
+
+```sh
+sudo pacman -S webkit2gtk-4.1 gst-plugins-good gst-libav
+```
+
+On other distributions, install the WebKitGTK 4.1 development files and the
+GStreamer good and libav plugins under their local names.
+
+## Building
+
+```sh
+git clone https://git.tforgione.fr/tforgione/raterm
+cd raterm
+cargo install --path crates/raterm
+cargo install --path crates/rat
+```
+
+Both binaries land in `~/.cargo/bin`, which must be in your `PATH`, including
+the `PATH` your desktop session gives to application launchers (it may differ
+from your shell's).
+
+## Desktop entry and icon
+
+`extra/raterm.desktop` declares raterm as a terminal emulator for application
+launchers, with the icon `extra/raterm.png`:
+
+```sh
+cp extra/raterm.desktop ~/.local/share/applications/
+cp extra/raterm.png ~/.local/share/icons/hicolor/256x256/apps/
+```
+
+The window class is `raterm`, which window managers can match in their rules
+(for instance `windowrule` in Hyprland).
+
+## Updating
+
+Reinstall with the same `cargo install` commands. Open windows keep running the
+binary they started with: a fix only applies to windows opened afterwards.

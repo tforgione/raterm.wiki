@@ -1,0 +1,8 @@
+- [Home](Home)
+- [Installation](Installation)
+- [Usage](Usage)
+- [Configuration](Configuration)
+- [Rich output](Rich-output)
+- [Architecture](Architecture)
+- [Troubleshooting](Troubleshooting)
+- [Development](Development)
