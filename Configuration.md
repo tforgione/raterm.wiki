@@ -121,13 +121,13 @@ Colors are CSS variables, set on `:root`:
 | `--cursor` | `#d8dee9` | cursor |
 | `--selection` | `var(--fg)` | background of selected text |
 | `--selection-text` | `var(--bg)` | selected text |
+| `--inline-code` | `#e8857f` | inline code in Markdown and HTML blocks, shown in a small box |
 | `--c0` to `--c7` | | the 8 normal ANSI colors (black, red, green, yellow, blue, magenta, cyan, white) |
 | `--c8` to `--c15` | | their bright variants |
 
 Colors of the 256-color palette above 15 and 24-bit colors are used as
-programs send them. Rich blocks pick up `--fg`, `--bg`, `--selection`,
-`--selection-text`, `--c4` (links) and `--c8` (table borders) when they are
-created.
+programs send them. Rich blocks pick up `--fg`, `--bg`, `--selection`, `--selection-text`,
+`--inline-code` and the palette when they are created.
 
 ```css
 :root {
