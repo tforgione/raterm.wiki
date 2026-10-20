@@ -7,3 +7,4 @@
 - [Performance](Performance)
 - [Troubleshooting](Troubleshooting)
 - [Development](Development)
+- [Specification](Spec)

@@ -8,8 +8,8 @@ cargo run -p raterm
 ```
 
 The workspace has two crates: `crates/raterm` (the terminal: a library with the
-core, and the binary with the view) and `crates/rat`. `SPEC.md`, at the root of
-the repository, describes the design and the milestones (in French).
+core, and the binary with the view) and `crates/rat`. The
+[specification](Spec) describes the design and the milestones.
 
 ## Tests
 
@@ -42,6 +42,6 @@ RATERM_UPDATE_SNAPSHOTS=1 cargo test --test snapshots
   dependency, no `eval`, no `innerHTML` with content from the terminal outside
   the sandboxed frames.
 - The core must stay testable without a window: only `view` knows about wry.
-- Dependencies are limited to the ones listed in `SPEC.md`; any other needs a
-  justification.
+- Dependencies are limited to the ones listed in the [specification](Spec);
+  any other needs a justification.
 - Linux only, no platform-specific code for other systems.
