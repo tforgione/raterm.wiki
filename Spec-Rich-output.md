@@ -24,7 +24,7 @@ to 8 MiB; beyond that, the block is ignored and a warning is logged.
 | `svg` | SVG document | shown as an image (`<img>` with a data URL), so it never runs scripts nor loads resources; sized to the terminal's width without `w` |
 | `img` | `mime=<type>` + bytes | `<img>` tag with a data URL, resized to the terminal's width |
 | `video` | `mime=<type>` + bytes, or `src=path` + absolute path of a local file | `<video>` tag with controls; a local file is served by `raterm`'s media server (see security) |
-| `audio` | as `video` | `<audio>` tag with controls, served like videos; not implemented yet |
+| `audio` | as `video` | `<audio>` tag with controls, served like videos |
 
 Semantics:
 
@@ -89,7 +89,7 @@ terminal.
 | `rat page.html` (html, htm) or `--html` | `html` | the raw HTML |
 | `rat image.png` (png, jpg, jpeg, gif, webp) or `--img` | `img` | the file's path |
 | `rat video.mp4` (mp4, m4v, webm, mkv, ogv) or `--video` | `video` | the file's path |
-| `rat sound.mp3` (mp3, m4a, ogg, oga, opus, flac, wav) or `--audio`, not implemented yet | `audio` | the file's path |
+| `rat sound.mp3` (mp3, m4a, ogg, oga, opus, flac, wav) or `--audio` | `audio` | the file's path |
 | `rat drawing.svg` or `--svg` | `svg` | the file's path |
 
 The kind flags are needed to read stdin (`-`). Other options: `--width N`,

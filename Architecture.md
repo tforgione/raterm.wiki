@@ -23,7 +23,7 @@ display):
 | `pty` | spawns the program in a pty (`portable-pty`), writes input, propagates resizes |
 | `rich` | a streaming filter in front of the ANSI parser that extracts OSC 7117 sequences, across read boundaries, and renders blocks (Markdown with `comrak`) |
 | `term` | the terminal state, delegated to `alacritty_terminal`; diffs the screen and produces the events below |
-| `media` | the registry of local video files and the HTTP server that streams them |
+| `media` | the registry of local video and audio files and the HTTP server that streams them |
 | `session` | ties a pty and a terminal together, so that the view only passes messages |
 | `config` | `config.toml` |
 
@@ -107,14 +107,14 @@ must never reach the network.
   by the page: clicks inside blocks are handled through navigation instead.
 - SVG blocks are shown as images, which run no scripts and load nothing.
 - The page's content security policy only allows inline styles and `data:`
-  images for blocks, and media from raterm's own video server.
+  images for blocks, and media from raterm's own media server.
 - A click on a link in a block makes the block navigate: the navigation handler
   refuses every navigation but the app and the blocks themselves, and passes
   `http`, `https` and `mailto` URLs to `xdg-open`. Blocks cannot navigate on
   their own: the sandbox blocks `<meta http-equiv="refresh">`.
-- Local videos: WebKit's media player only reads http(s), `data:` and `blob:`
-  URLs. raterm serves them on `127.0.0.1`, on a random port, only the files
-  announced by a video block, by index, under a random 128-bit token, with
+- Local videos and audio: WebKit's media player only reads http(s), `data:`
+  and `blob:` URLs. raterm serves them on `127.0.0.1`, on a random port, only
+  the files announced by a block, by index, under a random 128-bit token, with
   `Range` requests for seeking.
 - Pasted text has its `ESC` characters removed in bracketed paste mode, so
   that it cannot close the bracket and run commands.

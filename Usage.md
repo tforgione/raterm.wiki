@@ -77,11 +77,11 @@ A click on an image (or SVG) block shows it full window over the terminal.
 the viewer while it is open. `[images] max_height` in the configuration caps
 how tall images, SVG and videos are in the flow.
 
-## Videos
+## Videos and audio
 
-Video blocks have the usual player controls. Keys always go to the terminal,
-so use the controls (not `Space`) to pause. See [Rich output](Rich-output#videos)
-for how videos reach raterm.
+Video and audio blocks have the usual player controls. Keys always go to the
+terminal, so use the controls (not `Space`) to pause. See
+[Rich output](Rich-output#videos-and-audio) for how they reach raterm.
 
 ## Mouse in programs
 

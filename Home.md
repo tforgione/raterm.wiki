@@ -7,7 +7,7 @@
 raterm is a terminal emulator for Linux, written in Rust, whose screen is a web
 view. It behaves like a regular terminal (colors, scrollback, vim, htop, ssh),
 and programs can also insert rich blocks at the cursor: rendered Markdown,
-HTML, SVG, images and videos. Its companion tool `rat`, a pun on `cat`, shows a
+HTML, SVG, images, videos and audio. Its companion tool `rat`, a pun on `cat`, shows a
 file as a rich block.
 
 ```sh
@@ -19,7 +19,7 @@ rat clip.mp4
 ## Pages
 
 - [Installation](Installation): dependencies, building, the desktop entry
-- [Usage](Usage): command line options, shortcuts, selection, search, links, images and videos
+- [Usage](Usage): command line options, shortcuts, selection, search, links, images, videos and audio
 - [Configuration](Configuration): `config.toml` and `user.css` reference
 - [Rich output](Rich-output): the escape sequence, `rat`, emitting blocks from your own scripts
 - [Architecture](Architecture): how raterm works inside, and why

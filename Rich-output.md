@@ -22,6 +22,7 @@ needs escaping.
 | `svg` | an SVG document | an image, as wide as the terminal unless `w` is set |
 | `img` | image bytes, with `mime=image/...` (png, jpeg, gif, webp) | an image |
 | `video` | video bytes with `mime=video/...`, or with `src=path` the absolute path of a local file | a video player |
+| `audio` | as `video`, with `mime=audio/...` | an audio player |
 
 Optional keys:
 
@@ -30,8 +31,8 @@ Optional keys:
 | `w` | maximum width, in columns |
 | `h` | maximum height, in lines |
 | `id` | an identifier: a block with the `id` of a previous block replaces it |
-| `mime` | MIME type, required for `img` and `video` |
-| `src` | `path` for a video sent by path |
+| `mime` | MIME type, required for `img`, `video` and `audio` |
+| `src` | `path` for a video or audio file sent by path |
 
 Unknown keys are ignored, reserved for later versions. A sequence whose payload
 exceeds 8 MiB, or that is invalid (unknown kind, bad base64, bad MIME type), is
@@ -77,15 +78,16 @@ rat --md -            # from stdin
 
 | Option | |
 | --- | --- |
-| `--md`, `--html`, `--svg`, `--img`, `--video` | kind of the input, instead of guessing from the extension |
+| `--md`, `--html`, `--svg`, `--img`, `--video`, `--audio` | kind of the input, instead of guessing from the extension |
 | `--width N`, `--height N` | the `w` and `h` keys |
 | `--id NAME` | the `id` key |
 | `--allow-network` | download the http(s) images of a Markdown file, to inline them |
 | `--force` | emit the block even when `RATERM` is not set |
 
 Extensions: `.md`, `.markdown`, `.html`, `.htm`, `.svg`, `.png`, `.jpg`,
-`.jpeg`, `.gif`, `.webp`, `.mp4`, `.m4v`, `.webm`, `.mkv`, `.ogv`. Image and
-video formats are checked from the file's first bytes.
+`.jpeg`, `.gif`, `.webp`, `.mp4`, `.m4v`, `.webm`, `.mkv`, `.ogv`, `.mp3`,
+`.m4a`, `.ogg`, `.oga`, `.opus`, `.flac`, `.wav`. Image, video and audio
+formats are checked from the file's first bytes.
 
 ### Images in Markdown
 
@@ -104,19 +106,22 @@ left as they are, with a warning. The whole block stays within the 8 MiB
 limit. Images inlined by a script emitting the sequence itself must be inlined
 by that script the same way.
 
-Outside raterm, `rat` prints Markdown and HTML as is, and the path of images
-and videos.
+Outside raterm, `rat` prints Markdown and HTML as is, and the path of images,
+videos and audio files.
 
-## Videos
+## Videos and audio
 
-A local video file is sent by path (`src=path`): raterm reads it itself, so it
-can be of any size and seeking works. From stdin, the video is sent whole, like
-other blocks, within the 8 MiB limit. Over ssh (`SSH_CONNECTION` set), `rat`
-refuses to send videos: the path would name a file on the remote machine, and
-sending the whole video would push megabytes through the connection. raterm
-itself shows any video it receives.
+A local video or audio file is sent by path (`src=path`): raterm reads it
+itself, so it can be of any size and seeking works. From stdin, the file is
+sent whole, like other blocks, within the 8 MiB limit, and takes a few seconds
+to load. Over ssh (`SSH_CONNECTION` set), `rat` refuses to send videos and
+audio: the path would name a file on the remote machine, and sending the whole
+file would push megabytes through the connection. raterm itself plays any
+video or audio it receives.
 
-Playing videos needs GStreamer plugins: see [Installation](Installation).
+Playing them needs GStreamer plugins: see [Installation](Installation). The
+player of an Opus file shows a duration of 0:00, though GStreamer finds it
+when reading the file directly.
 
 ## Emitting blocks from your own scripts
 

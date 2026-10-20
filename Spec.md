@@ -57,7 +57,7 @@ validation before the next one.
    opening another terminal: cargo, git, vim, htop, less, `ssh` to a remote
    machine.
 3. **M2: rich output.** OSC 7117 filter, the kinds (`html`, `md`, `svg`,
-   `img`, `video`, and `audio`, not implemented yet), the sandboxed iframe,
+   `img`, `video`, `audio`), the sandboxed iframe,
    `rat`, replacement by `id`. Criterion: `rat report.md` shows a readable wide
    table with alternating rows, `rat image.png` shows the image, a `<script>`
    in an `html` block does not run.

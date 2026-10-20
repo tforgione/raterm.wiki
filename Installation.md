@@ -6,9 +6,10 @@ Arch Linux.
 ## Dependencies
 
 - **WebKitGTK 4.1**, the web engine raterm displays everything with.
-- **GStreamer plugins**, for videos only: WebKitGTK plays media through
-  GStreamer, and the base plugins alone only read Ogg/Theora. `good` adds
-  MP4 and WebM (and VP8/VP9), `libav` adds H.264, the codec of most MP4 files.
+- **GStreamer plugins**, for videos and audio only: WebKitGTK plays media
+  through GStreamer, and the base plugins alone only read Ogg (Theora, Vorbis,
+  Opus). `good` adds MP4 and WebM (and VP8/VP9), WAV, FLAC and MP3, `libav`
+  adds H.264 and AAC, the codecs of most MP4 and M4A files.
 - **Rust**, a recent stable toolchain (edition 2024), to build it.
 
 On Arch Linux:

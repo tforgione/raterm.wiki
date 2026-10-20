@@ -40,18 +40,18 @@ in their cells, but they may overflow them or look different from the rest.
 Use a font that covers the characters you need, such as a Nerd Font for
 prompt symbols.
 
-## Videos do not play
+## Videos or audio do not play
 
-WebKitGTK plays media through GStreamer. Without the good plugins, only
-Ogg/Theora plays; without libav, no H.264 (most MP4 files). See
+WebKitGTK plays media through GStreamer. Without the good plugins, only Ogg
+plays; without libav, no H.264 nor AAC (most MP4 and M4A files). See
 [Installation](Installation).
 
 ## rat prints plain text instead of blocks
 
 `rat` only emits blocks when `RATERM` is set. Inside raterm it always is; over
 ssh it is not, unless you forward it (`SendEnv RATERM` on the client,
-`AcceptEnv RATERM` on the server) or use `rat --force`. Videos are never sent
-over ssh.
+`AcceptEnv RATERM` on the server) or use `rat --force`. Videos and audio are
+never sent over ssh.
 
 ## A fix does not show up
 
