@@ -17,7 +17,7 @@ needs escaping.
 
 | Kind | Payload | Shown as |
 | --- | --- | --- |
-| `md` | Markdown: CommonMark, GFM tables and autolinks, raw HTML | rendered, like `html` |
+| `md` | Markdown: CommonMark, GFM tables and autolinks, raw HTML | rendered, like `html`; fenced code blocks are highlighted after their language (` ```rust `) |
 | `html` | an HTML fragment | in a sandboxed frame |
 | `svg` | an SVG document | an image, as wide as the terminal unless `w` is set |
 | `img` | image bytes, with `mime=image/...` (png, jpeg, gif, webp) | an image |

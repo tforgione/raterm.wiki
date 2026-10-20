@@ -134,5 +134,9 @@ created.
 }
 ```
 
+Syntax highlighting in Markdown code blocks uses the palette too: comments
+`--c8`, strings `--c2`, numbers and constants `--c3`, keywords `--c5`,
+functions `--c4`, types `--c6`, HTML tags `--c1`.
+
 Beyond colors, `user.css` can restyle anything in the page: `.line` is a line
 of text, `.rich` a rich block, `.cursor` the cursor cell.
