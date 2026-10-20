@@ -4,5 +4,6 @@
 - [Configuration](Configuration)
 - [Rich output](Rich-output)
 - [Architecture](Architecture)
+- [Performance](Performance)
 - [Troubleshooting](Troubleshooting)
 - [Development](Development)
