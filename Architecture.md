@@ -39,11 +39,14 @@ events, evaluated as `raterm.events([...])`:
 | Event | |
 | --- | --- |
 | `{"type": "lines", "height": 24, "rows": [{"y": 3, "runs": [...], "wrap": true}]}` | screen rows that changed since the last batch, and the screen height |
-| `{"type": "scroll_out", "line": {"runs": [...], "wrap": false}}` | a line that left the main screen by the top, appended once to the scrollback |
+| `{"type": "scroll_out", "entry": 42, "line": {"runs": [...], "wrap": false}}` | a row that left the main screen by the top, kept by the core as entry 42 of the scrollback; the next row of a soft-wrapped line continues the same entry |
 | `{"type": "alt", "on": true}` | the alternate screen was entered or left |
 | `{"type": "mode", "app_cursor": true}` | application cursor mode, which changes the sequences of the arrow keys |
 | `{"type": "title", "title": "vim"}` | a title set by the program (empty to reset it) |
-| `{"type": "block", "kind": "md", "content": "...", "id": "...", "w": 40, "h": 10, "text": "...", "replace": true}` | a rich block |
+| `{"type": "block", "entry": 43, "kind": "md", "content": "...", "id": "...", "w": 40, "h": 10, "text": "...", "replace": true}` | a rich block, entry 43 of the scrollback (`replace`: in place of that entry, the last block with this id) |
+| `{"type": "history", "first": 0, "next": 44}` | the entries the scrollback keeps |
+| `{"type": "entries", "entries": [{"entry": 7, "line": {...}}, {"entry": 8, "block": {...}}]}` | entries the page asked for |
+| `{"type": "found", "entry": 12, "start": 4, "end": 9}` | the next match of a search (`entry` past the scrollback: a row of the screen; `null`: none) |
 
 A line is a list of runs, consecutive cells with the same style:
 `{"text": "...", "fg": "var(--c1)", "bg": "#ff8800", "class": "b u", "link": "https://..."}`.
@@ -66,14 +69,20 @@ Through `window.ipc.postMessage(JSON)`:
 | `{"type": "open_url", "url": "..."}` | a link to open with `xdg-open` |
 | `{"type": "paste_primary"}` | paste the primary selection, read through GTK |
 | `{"type": "new_window"}` | open another window in the shell's directory |
+| `{"type": "entries", "from": 7, "count": 1000}` | entries of the scrollback to show |
+| `{"type": "search", "query": "...", "entry": 12, "at": 4, "backwards": true}` | the match next to a position (`entry` null: from the end) |
 
 ## Design decisions
 
-- **Scrollback in the DOM.** The terminal state only covers the visible screen:
-  `alacritty_terminal`'s history is drained after each batch, and every line
-  leaving the screen is sent once and becomes static DOM. Native selection,
-  search and zoom work on it for free. Soft-wrapped lines are joined, so that
-  they rewrap with the window and copy as one line.
+- **Scrollback in the core, a window of it in the DOM.** `alacritty_terminal`'s
+  history is drained after each batch into the core's own scrollback, of
+  numbered entries, unbounded by default. The page holds at most 5,000 of
+  them as static DOM, between two spacers that stand for the others, and asks
+  the core for more as you scroll: a DOM line costs 4.5 KiB and slows every
+  frame down past 10,000 lines (see [Spec-Scrollback](Spec-Scrollback)).
+  Native selection and zoom work on the window; search goes through the core.
+  Soft-wrapped lines are joined, so that they rewrap with the window and copy
+  as one line.
 - **The alternate screen is a separate fixed grid**, shown instead of the flow
   while a full-screen program runs; the flow comes back when it exits.
 - **Blocks at the cursor.** To insert a block, the core scrolls everything

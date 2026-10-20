@@ -36,8 +36,10 @@ All of them can be changed or removed, and others added: see
 Lines that leave the screen by the top become part of a scrollback you scroll
 natively, with the mouse wheel or `Shift+PageUp`/`Shift+PageDown`. While you
 are scrolled up, new output does not move the view; typing brings you back to
-the bottom. The scrollback keeps `scrollback` lines and blocks (10000 by
-default), dropping the oldest.
+the bottom. The scrollback keeps everything by default; `scrollback` in the
+configuration sets a maximum number of lines and blocks, past which the
+oldest are dropped. A selection spans at most the 5,000 lines and blocks
+loaded around the view.
 
 On the alternate screen (vim, htop, less), there is no scrollback:
 `Shift+PageUp`/`Shift+PageDown` go to the program.

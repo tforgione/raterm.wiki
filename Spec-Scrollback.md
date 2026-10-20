@@ -39,21 +39,26 @@ terminal down: an unbounded one has to live in the core.
   the core; unset means unbounded, the default. Past it, the oldest entries
   are dropped.
 - The page holds the **window**: a contiguous range of entries, at most
-  `WINDOW` of them, plus the screen. `WINDOW` is a constant of the page, not
-  an option: 5,000 to start with, as the latency measured above is flat up to
-  10,000; it is adjusted by measure once M5 works. Above and below the window, spacers stand for the entries that
-  are not loaded, so that the scrollbar keeps the size and position of the
-  whole scrollback.
+  `WINDOW` of them, plus the screen. `WINDOW` is a constant of the core
+  (`history.rs`), given to the page, not an option: 5,000, as the latency
+  measured above is flat up to 10,000. Above and below the window, spacers
+  stand for the entries that are not loaded, so that the scrollbar keeps the
+  size and position of the whole scrollback.
 
 ## Events and messages
 
 Core → page:
 
-- `scroll_out` and `block` carry the number of their entry (`"entry": N`).
-  The page appends them only when its window ends at the last entry (the
-  user follows the output); otherwise it only grows the spacer below.
-- Each update that changes the history carries its range,
-  `"history": {"first": N, "last": M}`, from which the page sizes its spacers.
+- `scroll_out` and `block` carry the number of their entry (`"entry": N`);
+  the next row of a soft-wrapped line comes with the same number, and
+  continues it. The page appends them only when its window ends at the last
+  entry (the user follows the output); otherwise it only grows the spacer
+  below. A `block` with `"replace": true` replaces its entry, which keeps
+  its number; when the block with that id has been dropped, the new one is a
+  new entry.
+- Each update that changes the history ends with its range,
+  `{"type":"history","first":N,"next":M}` (entries `N..M`), from which the
+  page sizes its spacers and drops the entries past the cap.
 - In a single batch, the core sends at most the last `WINDOW` entries that
   scrolled out: the older ones would be dropped by the page before being
   shown. The page applies the same rule to the events of a frame. A flood of
@@ -61,15 +66,18 @@ Core → page:
 - `{"type":"entries","entries":[{"entry":N,"line":…} | {"entry":N,"block":…}]}`
   answers a request of the page.
 - `{"type":"found","entry":N,"start":…,"end":…}`, or
-  `{"type":"found","entry":null}`, answers a search.
-- `{"type":"cleared"}` when the history is cleared (`ESC [ 3 J`).
+  `{"type":"found","entry":null}`, answers a search. `N` is an entry, or
+  `next + y` for row `y` of the screen; `start` and `end` are offsets in the
+  lowercased text, in UTF-16 code units as the page counts them.
 
 Page → core:
 
-- `{"type":"entries","before":N,"count":C}` and
-  `{"type":"entries","after":N,"count":C}`; the core caps `count` to
-  `WINDOW` and ignores numbers outside of the history.
-- `{"type":"search","query":"…","from":N,"backwards":true}`.
+- `{"type":"entries","from":N,"count":C}` asks for entries `N..N+C`; the
+  core sends those it keeps, `WINDOW` at most.
+- `{"type":"search","query":"…","entry":N,"at":O,"backwards":true}` asks for
+  the match next to offset `O` of entry `N`, or from the end without `entry`.
+
+Clearing the scrollback (`ESC [ 3 J`) is not handled, as before M5.
 
 ## Scrolling
 
@@ -83,18 +91,20 @@ Page → core:
 - Jumping (dragging the scrollbar into a spacer, `scroll_page_up` far away):
   the page turns the position into an entry number and asks for a window
   around it.
-- Spacer heights are estimates: unloaded entries count for the average height
-  of the loaded ones. The scrollbar is exact within the window and
-  approximate outside of it; it corrects itself as entries load.
+- Spacer heights are estimates: an unloaded entry counts for one row, which
+  is exact for most lines and stable, so that the view does not jump as
+  entries load (soft-wrapped lines and blocks are taller). Past 16 million
+  pixels, more than an element can be high, rows get thinner. While the
+  window changes, the entry at the top of the view stays in place.
 - A key press goes back to the bottom, reloading the last entries if the
   window does not end there.
 
 ## Search
 
-The core searches the plain text of the history: the text of lines, the
-source of `md` blocks, and the text of `html` blocks (tags stripped by the
-core). The page then loads the window around the match and highlights it as
-today; next and previous continue from the match.
+The core searches the text of the lines of the history and of the screen,
+ignoring case, and wraps around; blocks are not searched, as before M5. The
+page loads the window around the match, highlights it and every match loaded,
+as before; next and previous continue from the match.
 
 ## Selection and copy
 
@@ -104,8 +114,10 @@ command's output) will go through the core, after M5.
 
 ## Tests and measures
 
-- Unit tests of the history in the core: numbering, cap, requests at both
-  ends and outside of the history, search across lines and blocks, clearing.
+- Unit tests of the history in the core: numbering and soft wraps, cap,
+  requests outside of the history, blocks dropped then sent again, a flood
+  sending only the last `WINDOW` entries, search over the scrollback and the
+  screen.
 - The snapshot events gain entry numbers: the `.out` files are regenerated,
   and their diff reviewed.
 - M5 criterion: with 1,000,000 lines of history, the latency and the time to

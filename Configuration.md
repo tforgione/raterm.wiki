@@ -18,7 +18,7 @@ not go unnoticed.
 | Key | Type | Default | |
 | --- | --- | --- | --- |
 | `shell` | string | `$SHELL`, or `/bin/sh` | program started in the terminal (overridden by `-e`) |
-| `scrollback` | integer | `10000` | lines and rich blocks kept in the scrollback |
+| `scrollback` | integer | unbounded | lines and rich blocks kept in the scrollback |
 | `bold_is_bright` | bool | `false` | bold text in one of the 8 normal colors uses its bright variant |
 | `dynamic_title` | bool | `true` | the window title follows the title set by programs (OSC 0/2) |
 | `font.family` | string | `"monospace"` | font family, as fontconfig names it |
