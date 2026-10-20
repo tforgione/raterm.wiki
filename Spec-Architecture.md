@@ -29,15 +29,20 @@ Components on the Rust side:
 - `rich`: a filter placed before the ANSI parser, which detects and extracts
   the proprietary OSC sequence (see [Rich output](Spec-Rich-output)) and
   produces rich blocks.
+- `media`: the local HTTP server that streams the files of `video` (and
+  `audio`) blocks to the web view (see [Rich output](Spec-Rich-output)).
+- `session`: a shell in its pty wired to the terminal state; its reader
+  thread turns each batch read from the pty into events.
 - `view`: `tao` window + `wry` web view, HTML/CSS/JS page embedded in the
-  binary with `include_str!`, communication through wry's `ipc` handler (web
-  view → Rust) and `evaluate_script` (Rust → web view).
+  binary with `include_bytes!` and served under `raterm://app/`,
+  communication through wry's `ipc` handler (web view → Rust) and
+  `evaluate_script` (Rust → web view).
 - Command line, compatible with alacritty: `-T`/`--title` (initial window
   title, which a title reset goes back to) and `-e`/`--command` (program and
   arguments run instead of the shell; takes all the arguments that follow).
 - `config`: TOML file in `$XDG_CONFIG_HOME/raterm/config.toml` (shell, font,
   scrollback size, cursor, dynamic title, bold in bright colors, decorations,
-  shortcuts). Colors and any additional CSS go in `user.css`, next to it.
+  height of images, width of Markdown text, font of blocks, shortcuts). Colors and any additional CSS go in `user.css`, next to it.
 
 Display model: the output is a vertical flow of blocks. On the main screen,
 each line that leaves the grid by the top goes to the scrollback, and a rich
@@ -66,10 +71,13 @@ What the core does on top of it:
 
 - OSC 7117 filter before the `Processor`: the bytes of the proprietary
   sequence must never reach the grid.
-- Grid diff: after each batch of bytes, computation of the modified lines
-  (`alacritty_terminal` exposes damaged lines) and emission to the web view of
-  one event per batch: `{"type":"lines","rows":[{"y":12,"cells":[...]}],"cursor":{...}}`.
-  Each line is serialized as runs (text + style), not cell by cell.
+- Grid diff: after each batch of bytes, each row of the screen is compared
+  with the one last sent, and the changed rows go to the web view in one event
+  per batch, with the screen's height:
+  `{"type":"lines","height":24,"rows":[{"y":12,"runs":[{"text":"ls","fg":"#cd0000","class":"bold"}]}]}`.
+  Each line is serialized as runs (text + style), not cell by cell; the
+  cursor is a run of class `cursor`, and a soft-wrapped line has
+  `"wrap":true`.
 - Scrollback: when a line leaves the grid by the top on the main screen, the
   core moves it to its own history, and sends it to the web view as
   `{"type":"scroll_out",...}` if the page's window reaches the end of the
@@ -77,8 +85,10 @@ What the core does on top of it:
   each batch. See [Scrollback](Spec-Scrollback).
 - Alternate screen: `{"type":"alt","on":true}` event; the web view switches to
   the fixed grid. Back with `on:false`.
-- Size: the web view computes the dimensions of a cell (`measureText` on the
-  configured monospace font), derives `cols × rows` at each resize and sends
+- Other events: `mode` (application cursor keys, mouse reporting and its
+  encoding, alternate scroll), `title` (OSC 0/2), `block` (a rich block).
+- Size: the web view computes the dimensions of a cell (by measuring a line
+  of 100 cells of the configured font in the DOM), derives `cols × rows` at each resize and sends
   it to the core, which resizes the pty and the `Term`.
 - Input: the web view captures `keydown`, encodes it as sequences (arrows,
   F1-F12, Ctrl, Alt, application modes) and sends it to the pty. Pasting goes

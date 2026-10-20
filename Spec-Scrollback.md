@@ -4,7 +4,7 @@ Part of the [specification](Spec). Milestone M5.
 
 Decided on Oct 20, 2026: the core keeps the whole scrollback, without any
 limit by default, and the page only holds a window of it, loaded as the user
-scrolls. The details below are proposed; the questions still open are listed
+scrolls. The details below are proposed; the question still open is listed
 at the end.
 
 ## Why
@@ -40,8 +40,9 @@ terminal down: an unbounded one has to live in the core.
   the core; unset means unbounded, the default. Past it, the oldest entries
   are dropped.
 - The page holds the **window**: a contiguous range of entries, at most
-  `WINDOW` of them (5,000 proposed; the latency is flat up to 10,000), plus
-  the screen. Above and below the window, spacers stand for the entries that
+  `WINDOW` of them, plus the screen. `WINDOW` is a constant of the page, not
+  an option: 5,000 to start with, as the latency measured above is flat up to
+  10,000; it is adjusted by measure once M5 works. Above and below the window, spacers stand for the entries that
   are not loaded, so that the scrollbar keeps the size and position of the
   whole scrollback.
 
@@ -99,7 +100,8 @@ today; next and previous continue from the match.
 ## Selection and copy
 
 The native selection works within the loaded window, that is up to `WINDOW`
-entries. A selection cannot extend past the window.
+entries. A selection cannot extend past the window; copying more (a whole
+command's output) will go through the core, after M5.
 
 ## Tests and measures
 
@@ -112,12 +114,8 @@ entries. A selection cannot extend past the window.
   `extra/bench`; the memory of the core per line is measured and written on
   the [performance](Performance) page.
 
-## Open questions
+## Open question
 
-1. Unbounded by default, or a large cap (1,000,000 lines)? Memory in the core
-   per line is not measured yet.
-2. Rich blocks can weigh up to 8 MB each (images, videos as `data:`): should
-   the history have a cap in bytes for them, on top of the cap in entries?
-3. Copying more than the window (a whole command's output): needed for M5,
-   through the core, or later?
-4. `WINDOW` at 5,000 entries: to confirm by measure once implemented.
+Rich blocks can weigh up to 8 MiB each (images, videos as `data:`), and an
+unbounded history would keep them all: should the history have a cap in bytes
+for blocks, on top of the cap in entries?

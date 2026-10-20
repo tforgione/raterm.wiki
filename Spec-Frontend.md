@@ -21,7 +21,8 @@ DOM structure:
 - Configurable monospace font, cell size measured once per change of font or
   zoom (`Ctrl +`/`Ctrl -`), sent back to the core.
 - Colors through CSS variables (`--fg`, `--bg`, `--c0` to `--c15`, `--cursor`,
-  `--selection`), dark theme by default, overridden in `user.css`.
+  `--selection`, `--selection-text`, `--inline-code`), dark theme by default,
+  overridden in `user.css`.
 - Selection: the browser's native selection in the flow, which gives for free
   multi-line selection, double click on a word and copying in rich blocks.
   `Ctrl+Shift+C` copies, `Ctrl+Shift+V` pastes. `Shift+Insert` and the middle

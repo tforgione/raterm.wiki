@@ -14,16 +14,17 @@ ESC ] 7117 ; <kind> [; <k>=<v> ...] ; <base64> BEL
 
 `ST` (`ESC \`) is accepted as a terminator instead of `BEL`. The optional keys
 are `w` (maximum width in columns), `h` (maximum height in lines), `id`
-(identifier to replace an existing block). The base64 payload is limited to
-8 MB; beyond that, the block is ignored and a warning is logged.
+(identifier to replace an existing block). The sequence's payload is limited
+to 8 MiB; beyond that, the block is ignored and a warning is logged.
 
 | kind | payload | rendering |
 | --- | --- | --- |
 | `html` | HTML fragment | inserted as is in an isolated container (see security) |
 | `md` | Markdown (CommonMark + GFM tables) | converted to HTML on the Rust side with `comrak`, then as `html` |
-| `svg` | SVG document | inserted inline, sized to the terminal's width without `w` |
+| `svg` | SVG document | shown as an image (`<img>` with a data URL), so it never runs scripts nor loads resources; sized to the terminal's width without `w` |
 | `img` | `mime=<type>` + bytes | `<img>` tag with a data URL, resized to the terminal's width |
 | `video` | `mime=<type>` + bytes, or `src=path` + absolute path of a local file | `<video>` tag with controls; a local file is served by `raterm`'s media server (see security) |
+| `audio` | as `video` | `<audio>` tag with controls, served like videos; not implemented yet |
 
 Semantics:
 
@@ -44,28 +45,30 @@ Semantics:
   of them shows it full screen on a dark background; Escape, the cross at the
   top right or a click anywhere goes back to the terminal.
 - The block is part of the scrollback, kept by the core like lines (see
-  [Scrollback](Spec-Scrollback)): it is selectable, copyable (as plain text for
-  `md`, as an image for `img`/`svg`) and kept in the session export.
+  [Scrollback](Spec-Scrollback)): it is selectable, copied as text (the
+  Markdown source for `md`, the rendered text for `html`) and kept in the
+  session export.
 
-Security: HTML is never run in the terminal's page itself. Each
-`html`/`md`/`svg` block is rendered in an `<iframe sandbox>` without
-`allow-scripts`, with `srcdoc` and an injected stylesheet, resized to the
+Security: HTML is never run in the terminal's page itself. Each `html`/`md`
+block is rendered in an `<iframe sandbox>` without `allow-scripts`, with `srcdoc` and an injected stylesheet, resized to the
 height of its content through a `ResizeObserver` in the parent page. A program
 writing to the terminal must never be able to run JavaScript in the `raterm`
-process. `<a href>` links are opened through `xdg-open` by the Rust core, never
-in the web view.
+process. An SVG is shown as an `<img>`, which never runs scripts. `<a href>`
+links are opened through `xdg-open` by the Rust core (http, https and mailto
+only), never in the web view.
 
-Videos: WebKitGTK's player goes through GStreamer (it needs
+Videos and audio: WebKitGTK's player goes through GStreamer (it needs
 `gst-plugins-good`, and `gst-libav` for H.264) and only plays http(s),
 `data:` or `blob:` URLs, neither `raterm://` nor `file://`. To play a local
 file of any size with seeking, `raterm` runs a small HTTP server on
 `127.0.0.1` (random port) that only serves the files announced by a `video`
-block with `src=path`, by index, under a random 128-bit token, with `Range`
+or `audio` block with `src=path`, by index, under a random 128-bit token, with `Range`
 requests. The CSP only allows this server as a media source. `rat` sends the
 path for a file and the base64 content from stdin. Over ssh
-(`SSH_CONNECTION`), it refuses to emit a video: the path would name a remote
-file that `raterm` cannot read, and the whole content would send megabytes
-through the connection. `raterm` itself shows any video it receives.
+(`SSH_CONNECTION`), it refuses to emit a video or audio: the path would name
+a remote file that `raterm` cannot read, and the whole content would send
+megabytes through the connection. `raterm` itself plays any video or audio it
+receives.
 
 Detection from programs: `raterm` exports `RATERM=1` and
 `TERM_PROGRAM=raterm` in the shell's environment. `rat` and any compatible
@@ -82,14 +85,16 @@ terminal.
 
 | command | kind emitted | fallback outside raterm |
 | --- | --- | --- |
-| `rat file.md` or `rat --md -` | `md` | the raw Markdown |
-| `rat page.html` or `--html` | `html` | the raw HTML |
-| `rat image.png` (png, jpg, gif, webp) | `img` | the file's path |
-| `rat video.mp4` (mp4, webm, mkv, ogv) | `video` | the file's path |
-| `rat drawing.svg` | `svg` | the file's path |
+| `rat file.md` (md, markdown) or `--md` | `md` | the raw Markdown |
+| `rat page.html` (html, htm) or `--html` | `html` | the raw HTML |
+| `rat image.png` (png, jpg, jpeg, gif, webp) or `--img` | `img` | the file's path |
+| `rat video.mp4` (mp4, m4v, webm, mkv, ogv) or `--video` | `video` | the file's path |
+| `rat sound.mp3` (mp3, m4a, ogg, oga, opus, flac, wav) or `--audio`, not implemented yet | `audio` | the file's path |
+| `rat drawing.svg` or `--svg` | `svg` | the file's path |
 
-Options: `--width N`, `--height N`, `--id NAME` (mapped to the protocol's
-keys), `--force` to emit the sequence even without `RATERM`.
+The kind flags are needed to read stdin (`-`). Other options: `--width N`,
+`--height N`, `--id NAME` (mapped to the protocol's keys), `--allow-network`
+(see below), `--force` to emit the sequence even without `RATERM`.
 
 Intended use:
 

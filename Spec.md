@@ -56,7 +56,8 @@ validation before the next one.
    Snapshot tests in place. Criterion: a whole working day in `raterm` without
    opening another terminal: cargo, git, vim, htop, less, `ssh` to a remote
    machine.
-3. **M2: rich output.** OSC 7117 filter, the four kinds, the sandboxed iframe,
+3. **M2: rich output.** OSC 7117 filter, the kinds (`html`, `md`, `svg`,
+   `img`, `video`, and `audio`, not implemented yet), the sandboxed iframe,
    `rat`, replacement by `id`. Criterion: `rat report.md` shows a readable wide
    table with alternating rows, `rat image.png` shows the image, a `<script>`
    in an `html` block does not run.
@@ -93,10 +94,11 @@ M2 is the core of the value; if M1 takes too long, a degraded M1 is accepted
 - Frontend: vanilla HTML/CSS/JS, a single file per type, no Node, no bundler,
   no external JS dependency. No `eval`, no `innerHTML` with content coming from
   the pty outside of the sandboxed iframe.
-- The core (`pty`, `term`, `rich`) is a library testable without a window;
+- The core (`pty`, `term`, `rich`, `media`, `session`, `config`) is a library
+  testable without a window;
   `view` is the only module that knows wry. `cargo test` passes in headless CI.
-- AGPL-3.0 license, GitHub repository, README in English, code comments in
-  English.
+- AGPL-3.0 license, Forgejo repository (git.tforgione.fr), README in English,
+  code comments in English.
 - Atomic commits, messages in the imperative, without trailer (no
   Co-Authored-By, no mention of generation).
 - No feature added beyond the spec without writing it here first. When in
