@@ -4,8 +4,7 @@ Part of the [specification](Spec). Milestone M5.
 
 Decided on Oct 20, 2026: the core keeps the whole scrollback, without any
 limit by default, and the page only holds a window of it, loaded as the user
-scrolls. The details below are proposed; the question still open is listed
-at the end.
+scrolls. The details below are proposed.
 
 ## Why
 
@@ -114,8 +113,11 @@ command's output) will go through the core, after M5.
   `extra/bench`; the memory of the core per line is measured and written on
   the [performance](Performance) page.
 
-## Open question
+## Rich blocks in the history
 
-Rich blocks can weigh up to 8 MiB each (images, videos as `data:`), and an
-unbounded history would keep them all: should the history have a cap in bytes
-for blocks, on top of the cap in entries?
+Blocks are kept whole: the HTML of `md` and `html` blocks, and the data URL of
+`img`, `svg` and `video` blocks read from stdin, up to 8 MiB each; a video
+from a file is only its path, served by the media server. An unbounded
+history keeps them all in memory, without any cap in bytes for now (decided
+on Oct 20, 2026). A cap, or moving large blocks to a file, can come later if
+the memory becomes a problem.
