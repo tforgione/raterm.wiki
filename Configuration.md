@@ -27,9 +27,15 @@ not go unnoticed.
 | `cursor.blink` | bool | `false` | |
 | `window.decorations` | bool | `true` | window title bar and borders |
 | `images.max_height` | integer | unset | maximum height of image, SVG and video blocks, in lines |
+| `markdown.max_width` | integer | `100` | width of the centered column of text of Markdown blocks, in columns; `0` for the whole width |
 | `keys` | table | | shortcuts, see below |
 
 The cursor is always drawn hollow when the window does not have the focus.
+
+Markdown blocks read in a centered column of `markdown.max_width` columns:
+paragraphs, headings, lists, quotes and code blocks. Tables keep the whole
+width of the terminal, centered when they are narrower, so that wide tables
+stay readable. HTML blocks are not affected.
 
 The font family must be the exact name fontconfig knows, which can differ from
 what other terminals accept: `fc-list : family` lists them (for instance
@@ -55,6 +61,9 @@ decorations = false
 
 [images]
 max_height = 30
+
+[markdown]
+max_width = 80
 
 [keys]
 "ctrl+shift+e" = "new_window"
