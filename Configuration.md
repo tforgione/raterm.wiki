@@ -117,7 +117,7 @@ Colors are CSS variables, set on `:root`:
 
 | Variable | Default | |
 | --- | --- | --- |
-| `--fg`, `--bg` | `#d8dee9`, `#1e1e24` | default text and background |
+| `--fg`, `--bg` | `#d8dee9`, `#151618` | default text and background |
 | `--cursor` | `#d8dee9` | cursor |
 | `--selection` | `var(--fg)` | background of selected text |
 | `--selection-text` | `var(--bg)` | selected text |
