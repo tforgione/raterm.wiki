@@ -31,8 +31,9 @@ Components on the Rust side:
   produces rich blocks.
 - `media`: the local HTTP server that streams the files of `video` (and
   `audio`) blocks to the web view (see [Rich output](Spec-Rich-output)).
-- `session`: a shell in its pty wired to the terminal state; its reader
-  thread turns each batch read from the pty into events.
+- `session`: a shell in its pty wired to the terminal state; a thread reads
+  the pty, another turns all that is pending (up to 64 KiB) into events, as
+  one batch: a flood renders the screen once per batch, not per read.
 - `view`: `tao` window + `wry` web view, HTML/CSS/JS page embedded in the
   binary with `include_bytes!` and served under `raterm://app/`,
   communication through wry's `ipc` handler (web view → Rust) and
