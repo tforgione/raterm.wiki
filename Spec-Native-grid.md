@@ -70,8 +70,25 @@ without blocks at the memory of a native one (to be measured).
 - **Search** uses the core's search (M5); matches are drawn by the renderer.
 - **Links**: the renderer knows the runs with a link; Ctrl+click opens them
   through `xdg-open` as today.
-- **Colors** come from the configuration (a palette in `config.toml`), as
-  `user.css` no longer reaches the grid; `user.css` still styles the blocks.
+- **Colors** come from the configuration, as `user.css` no longer reaches
+  the grid: a `[colors]` section, as in alacritty, applied by both views
+  (decided on Oct 21, 2026):
+
+  ```toml
+  [colors]
+  foreground = "#eaeaea"
+  background = "#151618"
+  cursor = "#eaeaea"
+  selection = "#eaeaea"        # optional: the foreground
+  selection_text = "#151618"   # optional: the background
+  normal = ["#000000", "#cd0000", "#00cd00", "#cdcd00", "#7aa6da", "#cd00cd", "#3465a4", "#e5e5e5"]
+  bright = ["#666666", "#ff0000", "#00ff00", "#ffff00", "#5c5cff", "#ff00ff", "#00ffff", "#ffffff"]
+  ```
+
+  Each key is optional. Where `[colors]` leaves a color unset, the variables
+  of `user.css` give it (`--fg`, `--bg`, `--cursor`, `--selection`,
+  `--selection-text`, `--c0` to `--c15`), then the default theme; in the web
+  view, `[colors]` goes over `user.css`. `user.css` still styles the blocks.
 - **Alternate screen**: the same renderer, without history.
 
 What goes away: the grid, scrollback window and input code of `app.js`, and
@@ -174,9 +191,8 @@ other crate.
 
 ## Open questions
 
-1. The palette in `config.toml`: its format, and whether raterm reads the
-   colors of an existing `user.css` once, to move them. The prototype reads
-   the variables of `user.css` at each start.
+1. The palette: decided on Oct 21, 2026, a `[colors]` section (see Colors
+   above), over the colors of `user.css`, which are read at each start.
 2. GTK3 or GTK4 (WebKitGTK 6, without tao and wry): decided on Oct 21, 2026,
    to stay on GTK3 until M6 is done, then to measure the native view again,
    and to move to GTK4 only if the results leave room for its renderer to do

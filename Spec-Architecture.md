@@ -42,7 +42,7 @@ Components on the Rust side:
   title, which a title reset goes back to) and `-e`/`--command` (program and
   arguments run instead of the shell; takes all the arguments that follow).
 - `config`: TOML file in `$XDG_CONFIG_HOME/raterm/config.toml` (shell, font,
-  scrollback size, cursor, dynamic title, bold in bright colors, decorations,
+  scrollback size, colors, cursor, dynamic title, bold in bright colors, decorations,
   height of images, width of Markdown text, font of blocks, shortcuts). Colors and any additional CSS go in `user.css`, next to it.
 
 Display model: the output is a vertical flow of blocks. On the main screen,
