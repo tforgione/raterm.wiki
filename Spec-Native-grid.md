@@ -6,7 +6,8 @@ Proposed on Oct 21, 2026: the terminal's text is drawn natively by GTK with
 Pango, and only rich blocks go through WebKit, as child web views placed in
 the flow. The page stops drawing the grid. This is tried first as a
 prototype on a branch, and adopted only if its measures meet the criteria of
-[M6a](#m6a-prototype); until then, the web view keeps drawing everything.
+[M6a](#m6a-prototype). Adopted: merged into `main` on Oct 22, 2026, as the
+default view; the web view stays behind `--web` until [M6c](#m6c-switch).
 
 ## Why
 
@@ -98,16 +99,19 @@ without blocks at the memory of a native one (to be measured).
   Each key is optional. Where `[colors]` leaves a color unset, the variables
   of `user.css` give it (`--fg`, `--bg`, `--cursor`, `--selection`,
   `--selection-text`, `--c0` to `--c15`), then the default theme; in the web
-  view, `[colors]` goes over `user.css`. `user.css` still styles the blocks.
+  view, `[colors]` goes over `user.css`. Only these colors are read from
+  `user.css`: it no longer styles the grid nor the blocks.
 - **Alternate screen**: the same renderer, without history.
 
 What goes away: the grid, scrollback window and input code of `app.js`, and
 the events `lines`, `scroll_out`, `entries`. What stays: the core, the rich
 block rendering of `rich.rs`, the media server, `rat`.
 
-Security does not change for blocks (sandbox without scripts, CSP, no network,
-links through `xdg-open`); the text of the terminal no longer goes through a
-web page at all.
+Security does not change for blocks (no scripts, CSP, no network, links
+through `xdg-open`); the text of the terminal no longer goes through a web
+page at all. A block's web view has no iframe sandbox around it, so its
+navigation handler opens a link only on a click (`LinkClicked`), and refuses
+the navigations a document starts on its own (`<meta http-equiv="refresh">`).
 
 ## Alternatives set aside
 
@@ -191,8 +195,8 @@ Criterion: a working day in the native view, as for M1.
 ### M6c: switch
 
 The native view becomes the only one; the grid code of the page goes away.
-Meanwhile, on the branch, the native view is the default since Oct 21,
-2026, and the web view opens with `--web`.
+Meanwhile, the native view is the default (on the branch since Oct 21,
+2026, on `main` since Oct 22), and the web view opens with `--web`.
 
 ## Dependencies
 

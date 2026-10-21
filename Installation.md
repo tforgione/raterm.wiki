@@ -5,7 +5,8 @@ Arch Linux.
 
 ## Dependencies
 
-- **WebKitGTK 4.1**, the web engine raterm displays everything with.
+- **WebKitGTK 4.1**, the web engine raterm shows rich blocks with (it brings
+  GTK 3, which draws the text).
 - **GStreamer plugins**, for videos and audio only: WebKitGTK plays media
   through GStreamer, and the base plugins alone only read Ogg (Theora, Vorbis,
   Opus). `good` adds MP4 and WebM (and VP8/VP9), WAV, FLAC and MP3, `libav`

@@ -2,6 +2,10 @@
 
 Part of the [specification](Spec).
 
+Since M6, the grid is drawn natively and only blocks go through WebKit (see
+[Native grid](Spec-Native-grid)); this page describes the web view, still
+behind `--web` until M6c.
+
 One HTML page, one CSS file, one JS file, in vanilla, without any framework,
 bundler or Node. All three are embedded in the binary and served to the web
 view through a wry custom protocol (`raterm://app/`). The user's CSS

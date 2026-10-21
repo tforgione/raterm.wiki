@@ -9,6 +9,7 @@ raterm --title NAME -e COMMAND ARGS...
 | --- | --- |
 | `-T`, `--title TITLE` | initial window title (default `raterm`); a program resetting its title goes back to this one |
 | `-e`, `--command COMMAND...` | program and arguments to run instead of the shell; takes all the remaining arguments, like in alacritty and xterm |
+| `--web` | draw everything in a web view, as the first versions did; it goes away soon |
 
 The options are the same as alacritty's, so scripts written for it work
 unchanged:
@@ -34,33 +35,35 @@ All of them can be changed or removed, and others added: see
 ## Scrollback
 
 Lines that leave the screen by the top become part of a scrollback you scroll
-natively, with the mouse wheel or `Shift+PageUp`/`Shift+PageDown`. While you
+with the mouse wheel or `Shift+PageUp`/`Shift+PageDown`; a thin indicator on
+the right shows where you are while you scroll. While you
 are scrolled up, new output does not move the view; typing brings you back to
 the bottom. The scrollback keeps everything by default; `scrollback` in the
 configuration sets a maximum number of lines and blocks, past which the
-oldest are dropped. A selection spans at most the 5,000 lines and blocks
-loaded around the view.
+oldest are dropped.
 
 On the alternate screen (vim, htop, less), there is no scrollback:
 `Shift+PageUp`/`Shift+PageDown` go to the program.
 
 ## Selection and copy
 
-Selection is the web view's own: drag, double click a word, triple click a
-line, across lines and rich blocks. Selected text is shown inverted.
+Drag to select, double click a word, triple click a line, across lines and
+rich blocks, over the whole scrollback. Selected text is shown inverted (see
+`selection` in [Configuration](Configuration#colors)). Selecting puts the text
+in the primary selection too.
 
 When a selection spans rich blocks, copying puts their text in place of the
 blocks: the Markdown source for Markdown blocks, the rendered text for HTML
-blocks. Text selected inside a single block, after clicking it, is copied as
-is.
+blocks. Text selected inside a single block is copied as is; there is one
+selection at a time, in a block or in the terminal.
 
 ## Search
 
 `Ctrl+Shift+F` opens a search box at the top right. Matches are highlighted as
 you type, case-insensitively, and the view jumps to the most recent one.
 `Enter` goes to the previous (older) match, `Shift+Enter` to the next one,
-`Escape` closes the box. The search covers the terminal's text, not the
-content of rich blocks.
+`Escape` closes the box. The search covers the terminal's text and the text
+of Markdown and HTML blocks.
 
 ## Links
 

@@ -2,6 +2,10 @@
 
 Part of the [specification](Spec).
 
+Since M6, the grid is drawn natively and only blocks go through WebKit (see
+[Native grid](Spec-Native-grid)); this page describes the web view, still
+behind `--web` until M6c.
+
 ## Architecture
 
 A single Rust binary, a single process, two main threads: the pty loop and the

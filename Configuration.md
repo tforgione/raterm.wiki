@@ -3,8 +3,8 @@
 raterm reads two files from `$XDG_CONFIG_HOME/raterm/` (usually
 `~/.config/raterm/`), both optional:
 
-- `config.toml`: behavior, font, cursor, shortcuts;
-- `user.css`: colors and any other style, loaded after raterm's own stylesheet.
+- `config.toml`: behavior, font, cursor, colors, shortcuts;
+- `user.css`: colors as CSS variables, an older way to set them.
 
 Both are read when a window opens: changes apply to new windows.
 
@@ -30,6 +30,7 @@ not go unnoticed.
 | `blocks.font_family` | string | `"sans-serif"` | font of the text of Markdown and HTML blocks; their code uses `font.family` |
 | `blocks.font_size` | number | `12` | its size, in points; zooming applies to blocks created afterwards |
 | `markdown.max_width` | integer | `100` | width of the centered column of text of Markdown blocks, in columns; `0` for the whole width |
+| `colors` | table | | the palette, see below |
 | `keys` | table | | shortcuts, see below |
 
 The cursor is always drawn hollow when the window does not have the focus.
@@ -75,6 +76,30 @@ font_size = 13
 "ctrl+shift+e" = "new_window"
 ```
 
+## Colors
+
+The `[colors]` table sets the palette, in the same format as alacritty's
+(without its sections), each color written `#rrggbb`:
+
+```toml
+[colors]
+foreground = "#eaeaea"
+background = "#151618"
+cursor = "#eaeaea"
+selection = "#eaeaea"        # background of selected text, the foreground by default
+selection_text = "#151618"   # selected text, the background by default
+normal = ["#000000", "#cd0000", "#00cd00", "#cdcd00", "#7aa6da", "#cd00cd", "#3465a4", "#e5e5e5"]
+bright = ["#666666", "#ff0000", "#00ff00", "#ffff00", "#5c5cff", "#ff00ff", "#00ffff", "#ffffff"]
+```
+
+Every key is optional: a color `[colors]` leaves unset comes from `user.css`,
+then from the default theme. Colors of the 256-color palette above 15 and
+24-bit colors are used as programs send them. Rich blocks pick up the colors
+when they are created, and Markdown code blocks are highlighted with the
+palette: comments `bright[0]`, strings `normal[2]`, numbers and constants
+`normal[3]`, keywords `normal[5]`, functions `normal[4]`, types `normal[6]`,
+HTML tags `normal[1]`.
+
 ## Shortcuts
 
 The `[keys]` table maps a key combination to an action, merged over the
@@ -113,7 +138,10 @@ Actions:
 
 ## user.css
 
-Colors are CSS variables, set on `:root`:
+`user.css` gives the colors `[colors]` leaves unset, as CSS variables written
+`#rrggbb`; raterm reads nothing else from it. With `--web`, it is loaded after
+the page's stylesheet and can restyle anything in it, and `[colors]` goes
+over it.
 
 | Variable | Default | |
 | --- | --- | --- |
@@ -121,13 +149,9 @@ Colors are CSS variables, set on `:root`:
 | `--cursor` | `#d8dee9` | cursor |
 | `--selection` | `var(--fg)` | background of selected text |
 | `--selection-text` | `var(--bg)` | selected text |
-| `--inline-code` | `#e8857f` | inline code in Markdown and HTML blocks, shown in a small box |
+| `--inline-code` | `#e8857f` | inline code in Markdown and HTML blocks, shown in a small box (`--web` only) |
 | `--c0` to `--c7` | | the 8 normal ANSI colors (black, red, green, yellow, blue, magenta, cyan, white) |
 | `--c8` to `--c15` | | their bright variants |
-
-Colors of the 256-color palette above 15 and 24-bit colors are used as
-programs send them. Rich blocks pick up `--fg`, `--bg`, `--selection`, `--selection-text`,
-`--inline-code` and the palette when they are created.
 
 ```css
 :root {
@@ -140,9 +164,5 @@ programs send them. Rich blocks pick up `--fg`, `--bg`, `--selection`, `--select
 }
 ```
 
-Syntax highlighting in Markdown code blocks uses the palette too: comments
-`--c8`, strings `--c2`, numbers and constants `--c3`, keywords `--c5`,
-functions `--c4`, types `--c6`, HTML tags `--c1`.
-
-Beyond colors, `user.css` can restyle anything in the page: `.line` is a line
-of text, `.rich` a rich block, `.cursor` the cursor cell.
+With `--web`, `.line` is a line of text, `.rich` a rich block and `.cursor`
+the cursor cell.

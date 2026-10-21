@@ -12,7 +12,7 @@ feature beyond it is written here first. It spans several pages:
 - [Frontend](Spec-Frontend): the page in the web view.
 - [Scrollback](Spec-Scrollback): the unbounded scrollback kept by the core.
 - [Native grid](Spec-Native-grid): the text drawn by GTK, only rich blocks in
-  WebKit; proposed, tried first as a prototype.
+  WebKit; the default view since Oct 22, 2026.
 
 ## Context and goal
 
