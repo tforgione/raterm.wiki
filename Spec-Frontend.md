@@ -49,7 +49,8 @@ DOM structure:
 - Cursor: block, bar or underline according to the config, blinking can be
   disabled.
 - Performance: rendering by batches through `requestAnimationFrame`, never a
-  DOM update per byte. The page keeps a bounded window of the scrollback (see
+  DOM update per byte; output after a quiet moment (50 ms without any), like
+  the echo of a key, is applied at once rather than at the next frame. The page keeps a bounded window of the scrollback (see
   [Scrollback](Spec-Scrollback)), so its work per frame does not grow with
   the scrollback.
 - Window title: follows OSC 0/2 (title sent by the shell).

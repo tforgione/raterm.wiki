@@ -55,7 +55,8 @@ A line is a list of runs, consecutive cells with the same style:
 Colors 0 to 15 are CSS variables, the others are sent as they are.
 
 The page batches events with `requestAnimationFrame`, never one DOM update per
-byte.
+byte. Output after a quiet moment (50 ms), like the echo of a key, is applied
+at once instead: waiting for the next frame cost half a frame of latency.
 
 ## From the page to the core
 
