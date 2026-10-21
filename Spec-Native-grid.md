@@ -191,6 +191,8 @@ Criterion: a working day in the native view, as for M1.
 ### M6c: switch
 
 The native view becomes the only one; the grid code of the page goes away.
+Meanwhile, on the branch, the native view is the default since Oct 21,
+2026, and the web view opens with `--web`.
 
 ## Dependencies
 
