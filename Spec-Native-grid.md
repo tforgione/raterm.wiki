@@ -61,7 +61,12 @@ without blocks at the memory of a native one (to be measured).
 - **Selection** is raterm's own, over positions (entry, offset) and screen
   cells: drawn by the renderer, copied to the clipboard and set as the
   primary selection through GTK. A selection spanning a block copies the
-  block's text, as today.
+  block's text, as today. Inside a block, the web view selects, in the same
+  colors; one selection at a time, a new one clears the others. Later, and
+  the best for the user (decided on Oct 21, 2026): one selection across text
+  and blocks, raterm driving the selection inside a block with a script of
+  its own (`caretRangeFromPoint`) as the pointer moves, and reading the
+  selected text back to copy it.
 - **Search** uses the core's search (M5); matches are drawn by the renderer.
 - **Links**: the renderer knows the runs with a link; Ctrl+click opens them
   through `xdg-open` as today.
