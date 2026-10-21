@@ -70,7 +70,12 @@ without blocks at the memory of a native one (to be measured).
 - **Search** uses the core's search (M5); matches are drawn by the renderer.
   When the current match is in a block, WebKit's own search in its web view
   highlights the matches there, and moves along with the core while the
-  current match stays in the block.
+  current match stays in the block; a script of raterm's reads where the
+  match is, for the flow to scroll to it. Only the block of the current
+  match highlights its matches: WebKit's search selects one in each block it
+  runs in. Matches are drawn in WebKit's colors, which CSS cannot change in
+  WebKitGTK 2.54 (`::search-text` is ignored): yellow (`#ffff00`) behind the
+  text, the current one in the selection's colors; in the page too.
 - **Links**: the renderer knows the runs with a link; Ctrl+click opens them
   through `xdg-open` as today.
 - **Colors** come from the configuration, as `user.css` no longer reaches
