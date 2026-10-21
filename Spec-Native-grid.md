@@ -110,6 +110,46 @@ prototype goes on to M6b only if:
 - a block follows the scrolling without visible lag, and the keyboard stays
   on the terminal after a click in a block.
 
+#### Results (Oct 21, 2026)
+
+Branch `m6-native-grid`, against the web view and GNOME Terminal, 3 runs on
+the [performance](Performance) setup:
+
+| setup | min (ms) | median (ms) | p90 (ms) | max (ms) | samples |
+|---|---|---|---|---|---|
+| raterm-native @ 60 Hz | 15.8 | 26.9 | 34.3 | 48.1 | 180 |
+| raterm @ 60 Hz | 12.2 | 29.6 | 68.8 | 76.1 | 180 |
+| gnome-terminal @ 60 Hz | 15.2 | 22.9 | 30.3 | 32.2 | 180 |
+
+| terminal | window mapped (ms) | first frame (ms) | idle PSS (MiB) | idle RSS (MiB) | processes |
+|---|---|---|---|---|---|
+| raterm-native | 111 | 131 | 52 | 184 | 1 |
+| raterm | 189 | 262 | 248 | 802 | 3 |
+| gnome-terminal | 160 | 191 | 31 | 96 | 4 |
+
+| workload | MiB | raterm-native | raterm | gnome-terminal | raterm-native / raterm | raterm-native / gnome-terminal |
+|---|---|---|---|---|---|---|
+| ascii | 4.1 | 0.176 s (23 MiB/s) | 0.179 s (22.6 MiB/s) | 0.103 s (39.5 MiB/s) | ×1.0 | ×1.7 |
+| short lines | 3.9 | 0.300 s (13 MiB/s) | 0.347 s (11.2 MiB/s) | 0.316 s (12.3 MiB/s) | ×0.9 | ×1.0 |
+| 256 colors | 4.0 | 0.168 s (24 MiB/s) | 0.314 s (12.8 MiB/s) | 0.133 s (30.4 MiB/s) | ×0.5 | ×1.3 |
+| truecolor | 4.0 | 0.134 s (29.9 MiB/s) | 0.262 s (15.3 MiB/s) | 0.096 s (41.7 MiB/s) | ×0.5 | ×1.4 |
+| unicode | 4.1 | 0.168 s (24.1 MiB/s) | 0.179 s (22.7 MiB/s) | 0.168 s (24.2 MiB/s) | ×0.9 | ×1.0 |
+| cursor motion | 4.5 | 0.118 s (38.1 MiB/s) | 0.113 s (39.9 MiB/s) | 0.080 s (56.5 MiB/s) | ×1.0 | ×1.5 |
+
+- Latency: within 4.0 ms of GNOME Terminal in the median and at the 90th
+  percentile; the tail of the web view (3 to 4 frames) is gone.
+- Memory: 52 MiB idle, in one process: WebKit only starts with a block.
+- Throughput: as fast as the web view, up to twice as fast with colors.
+- Tried by hand: blocks follow the wheel, also with the pointer over them;
+  text can be selected in a block; the keyboard stays on the terminal after a
+  click in a block; colors match the web view's.
+
+All the criteria are met: M6b goes on, on the same branch.
+
+The prototype reads the colors of `user.css` (see the open questions) and
+gets the height of a block through its document's title, as reading the
+result of a script would take the `javascriptcore` crate.
+
 ### M6b: parity
 
 Selection and copy, primary selection, search, links, mouse reporting, zoom,
@@ -124,11 +164,13 @@ The native view becomes the only one; the grid code of the page goes away.
 
 `gtk` already gives Cairo and Pango (`gtk::cairo`, `gtk::pango`); the child
 web views need the `webkit2gtk` crate directly, already pulled by `wry` in the
-same version (2.0). No other crate.
+same version (2.0), with its `v2_40` feature for `evaluate_javascript`. No
+other crate.
 
 ## Open questions
 
 1. The palette in `config.toml`: its format, and whether raterm reads the
-   colors of an existing `user.css` once, to move them.
+   colors of an existing `user.css` once, to move them. The prototype reads
+   the variables of `user.css` at each start.
 2. GTK3, as with tao today, or GTK4 (WebKitGTK 6), which would mean leaving
    tao: to decide before M6b, not for the prototype.
