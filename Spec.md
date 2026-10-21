@@ -11,6 +11,8 @@ feature beyond it is written here first. It spans several pages:
   `rat`.
 - [Frontend](Spec-Frontend): the page in the web view.
 - [Scrollback](Spec-Scrollback): the unbounded scrollback kept by the core.
+- [Native grid](Spec-Native-grid): the text drawn by GTK, only rich blocks in
+  WebKit; proposed, tried first as a prototype.
 
 ## Context and goal
 
@@ -71,6 +73,9 @@ validation before the next one.
    page shows a window of it ([Scrollback](Spec-Scrollback)). Criterion: with
    1,000,000 lines of scrollback, the latency and the time to display 4 MiB
    stay within 10% of the 10,000-line case, measured with `extra/bench`.
+7. **M6: native grid.** The text drawn by GTK with Pango, only rich blocks in
+   WebKit ([Native grid](Spec-Native-grid)): a prototype first (M6a), adopted
+   only if its latency and memory meet the criteria of that page.
 
 M2 is the core of the value; if M1 takes too long, a degraded M1 is accepted
 (no mouse, no selection on the alternate screen) to reach M2 sooner.
