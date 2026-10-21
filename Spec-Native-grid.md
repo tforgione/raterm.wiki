@@ -68,14 +68,16 @@ without blocks at the memory of a native one (to be measured).
   its own (`caretRangeFromPoint`) as the pointer moves, and reading the
   selected text back to copy it.
 - **Search** uses the core's search (M5); matches are drawn by the renderer.
-  When the current match is in a block, WebKit's own search in its web view
-  highlights the matches there, and moves along with the core while the
-  current match stays in the block; a script of raterm's reads where the
-  match is, for the flow to scroll to it. Only the block of the current
-  match highlights its matches: WebKit's search selects one in each block it
-  runs in. Matches are drawn in WebKit's colors, which CSS cannot change in
-  WebKitGTK 2.54 (`::search-text` is ignored): yellow (`#ffff00`) behind the
-  text, the current one in the selection's colors; in the page too.
+  When the current match is in a block, a script of raterm's finds the
+  matches in the text of its web view (each text node, ignoring case) and
+  highlights them with the CSS Custom Highlight API, in the colors of the
+  grid (`--c3`, the current one `--c9`), moving along with the core while the
+  current match stays in the block; it tells where the match is, for the
+  flow to scroll to it. Only the block of the current match highlights its
+  matches. WebKit's own search is not used: its colors cannot be changed, and
+  it left slices of old highlights on screen; WebKit repaints only the text
+  a highlight leaves, not its line, so the script also switches the opacity
+  of the document to repaint it all.
 - **Links**: the renderer knows the runs with a link; Ctrl+click opens them
   through `xdg-open` as today.
 - **Colors** come from the configuration, as `user.css` no longer reaches
