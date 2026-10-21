@@ -172,5 +172,8 @@ other crate.
 1. The palette in `config.toml`: its format, and whether raterm reads the
    colors of an existing `user.css` once, to move them. The prototype reads
    the variables of `user.css` at each start.
-2. GTK3, as with tao today, or GTK4 (WebKitGTK 6), which would mean leaving
-   tao: to decide before M6b, not for the prototype.
+2. GTK3 or GTK4 (WebKitGTK 6, without tao and wry): decided on Oct 21, 2026,
+   to stay on GTK3 until M6 is done, then to measure the native view again,
+   and to move to GTK4 only if the results leave room for its renderer to do
+   better. GTK3 and GTK4 cannot live in one process, so the web view can only
+   go with it.
