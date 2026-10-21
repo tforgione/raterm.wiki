@@ -68,6 +68,9 @@ without blocks at the memory of a native one (to be measured).
   its own (`caretRangeFromPoint`) as the pointer moves, and reading the
   selected text back to copy it.
 - **Search** uses the core's search (M5); matches are drawn by the renderer.
+  When the current match is in a block, WebKit's own search in its web view
+  highlights the matches there, and moves along with the core while the
+  current match stays in the block.
 - **Links**: the renderer knows the runs with a link; Ctrl+click opens them
   through `xdg-open` as today.
 - **Colors** come from the configuration, as `user.css` no longer reaches

@@ -104,9 +104,12 @@ Clearing the scrollback (`ESC [ 3 J`) is not handled, as before M5.
 ## Search
 
 The core searches the text of the lines of the history and of the screen,
-ignoring case, and wraps around; blocks are not searched, as before M5. The
-page loads the window around the match, highlights it and every match loaded,
-as before; next and previous continue from the match.
+ignoring case, and wraps around; in blocks, the Markdown source of `md`
+blocks and the text of `html` blocks without their tags (since Oct 21,
+2026). The page loads the window around the match, highlights it and every
+match loaded, as before; a match in a block scrolls to the block, whose
+frame runs no script to highlight it. Next and previous continue from the
+match.
 
 ## Selection and copy
 
