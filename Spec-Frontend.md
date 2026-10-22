@@ -8,9 +8,7 @@ behind `--web` until M6c.
 
 One HTML page, one CSS file, one JS file, in vanilla, without any framework,
 bundler or Node. All three are embedded in the binary and served to the web
-view through a wry custom protocol (`raterm://app/`). The user's CSS
-(`$XDG_CONFIG_HOME/raterm/user.css`) is loaded after, so that everything can be
-overridden.
+view through a wry custom protocol (`raterm://app/`).
 
 DOM structure:
 
@@ -26,7 +24,7 @@ DOM structure:
   zoom (`Ctrl +`/`Ctrl -`), sent back to the core.
 - Colors through CSS variables (`--fg`, `--bg`, `--c0` to `--c15`, `--cursor`,
   `--selection`, `--selection-text`, `--inline-code`), dark theme by default,
-  overridden in `user.css`.
+  overridden by `[colors]` in the configuration.
 - Selection: the browser's native selection in the flow, which gives for free
   multi-line selection, double click on a word and copying in rich blocks.
   `Ctrl+Shift+C` copies, `Ctrl+Shift+V` pastes. `Shift+Insert` and the middle

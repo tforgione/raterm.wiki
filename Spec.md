@@ -121,4 +121,4 @@ M2 is the core of the value; if M1 takes too long, a degraded M1 is accepted
 - macOS and Windows.
 - Running JavaScript in rich blocks, interactive widgets sending events back
   to the program: v1 is read-only, a security decision as much as a scope one.
-- Predefined themes beyond the default dark one: `user.css` is enough.
+- Predefined themes beyond the default dark one: `[colors]` is enough.

@@ -96,11 +96,9 @@ without blocks at the memory of a native one (to be measured).
   bright = ["#666666", "#ff0000", "#00ff00", "#ffff00", "#5c5cff", "#ff00ff", "#00ffff", "#ffffff"]
   ```
 
-  Each key is optional. Where `[colors]` leaves a color unset, the variables
-  of `user.css` give it (`--fg`, `--bg`, `--cursor`, `--selection`,
-  `--selection-text`, `--c0` to `--c15`), then the default theme; in the web
-  view, `[colors]` goes over `user.css`. Only these colors are read from
-  `user.css`: it no longer styles the grid nor the blocks.
+  Each key is optional: the default theme gives the colors left unset.
+  `user.css` is gone (decided on Oct 22, 2026): once it only gave colors,
+  `[colors]` was a second place for the same thing.
 - **Alternate screen**: the same renderer, without history.
 
 What goes away: the grid, scrollback window and input code of `app.js`, and
@@ -209,6 +207,7 @@ other crate.
 
 1. The palette: decided on Oct 21, 2026, a `[colors]` section (see Colors
    above), over the colors of `user.css`, which are read at each start.
+   On Oct 22, 2026, `user.css` went away: `[colors]` alone gives the colors.
 2. GTK3 or GTK4 (WebKitGTK 6, without tao and wry): decided on Oct 21, 2026,
    to stay on GTK3 until M6 is done, then to measure the native view again,
    and to move to GTK4 only if the results leave room for its renderer to do
