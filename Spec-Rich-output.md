@@ -60,6 +60,11 @@ run from the API. An SVG is shown as an `<img>`, which never runs scripts.
 `<a href>` links open on a click only, through `xdg-open` by the Rust core
 (http, https and mailto only); every other navigation is refused, among
 them those a document starts on its own (`<meta http-equiv="refresh">`).
+The web views of blocks share one web process, apart from raterm's
+(decided on Oct 22, 2026): one process per block in view took about
+200 MiB each. Blocks are then not isolated from each other by process,
+which is accepted as they run no script and all come from the same
+terminal.
 
 Videos and audio: WebKitGTK's player goes through GStreamer (it needs
 `gst-plugins-good`, and `gst-libav` for H.264) and only plays http(s),
