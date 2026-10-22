@@ -111,6 +111,13 @@ without blocks at the memory of a native one (to be measured).
   opaque: WebKit repaints what changes (a selection) over what was there,
   and a translucent block built up its background where it was repainted
   (decided on Oct 22, 2026).
+- **Background image**: `[background] image` is drawn under the grid,
+  fitted to the window (`fit`: `cover` by default, `contain` or `tile`),
+  with `colors.background` over it at the opacity `tint` (0.7 by default)
+  to darken it, the whole at `[window] opacity`. It is composed once per
+  size of the window, and loaded through gdk-pixbuf (PNG, JPEG), which GTK
+  brings. Showing the part of the wallpaper behind the window would need its
+  position on screen, which Wayland does not give (decided on Oct 22, 2026).
 - **Alternate screen**: the same renderer, without history.
 
 What goes away: the grid, scrollback window and input code of `app.js`, and
