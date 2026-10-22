@@ -5,6 +5,7 @@
 - [Rich output](Rich-output)
 - [Architecture](Architecture)
 - [Performance](Performance)
+  - [Performance tables](Performance-tables)
 - [Troubleshooting](Troubleshooting)
 - [Development](Development)
 - [Specification](Spec)
