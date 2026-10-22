@@ -190,11 +190,24 @@ Selection and copy, primary selection, search, links, mouse reporting, zoom,
 all block kinds, the alternate screen, the palette in the configuration.
 Criterion: a working day in the native view, as for M1.
 
+Validated on Oct 22, 2026: each feature tried by hand as it came, then the
+native view used daily as the default. With most of the work now going
+through Claude Code, a day in the terminal no longer means what it did for
+M1.
+
 ### M6c: switch
 
-The native view becomes the only one; the grid code of the page goes away.
-Meanwhile, the native view is the default (on the branch since Oct 21,
-2026, on `main` since Oct 22), and the web view opens with `--web`.
+The native view becomes the only one (decided on Oct 22, 2026); it was the
+default on the branch since Oct 21, then on `main` since Oct 22, with the web
+view behind `--web`. What goes away:
+
+- the web view: `--web`, the `view` module, the page (`assets/`) and `wry`;
+- in the core, what only served the page: the JSON events of the screen
+  diff and of the scrollback (`lines`, `scroll_out`, `block`, `history`,
+  `entries`) and the window of 5,000 entries. A batch of output tells the
+  view whether anything changed, the new title and the new modes; the view
+  reads the rest from the terminal's state. The snapshot tests compare the
+  final screen and scrollback, styles included, instead of the events.
 
 ## Dependencies
 
