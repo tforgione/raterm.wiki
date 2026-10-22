@@ -20,7 +20,7 @@ rat clip.mp4
 
 - [Installation](Installation): dependencies, building, the desktop entry
 - [Usage](Usage): command line options, shortcuts, selection, search, links, images, videos and audio
-- [Configuration](Configuration): `config.toml` and `user.css` reference
+- [Configuration](Configuration): `config.toml` reference
 - [Rich output](Rich-output): the escape sequence, `rat`, emitting blocks from your own scripts
 - [Architecture](Architecture): how raterm works inside, and why
 - [Troubleshooting](Troubleshooting): known problems and their fixes

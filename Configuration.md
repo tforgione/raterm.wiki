@@ -1,12 +1,8 @@
 # Configuration
 
-raterm reads two files from `$XDG_CONFIG_HOME/raterm/` (usually
-`~/.config/raterm/`), both optional:
-
-- `config.toml`: behavior, font, cursor, colors, shortcuts;
-- `user.css`: colors as CSS variables, an older way to set them.
-
-Both are read when a window opens: changes apply to new windows.
+raterm reads `$XDG_CONFIG_HOME/raterm/config.toml` (usually
+`~/.config/raterm/config.toml`), if it exists, when a window opens: changes
+apply to new windows.
 
 If `config.toml` cannot be read (a syntax error, an unknown key, a value of the
 wrong type), raterm prints the error on its standard error and uses the
@@ -92,8 +88,8 @@ normal = ["#000000", "#cd0000", "#00cd00", "#cdcd00", "#7aa6da", "#cd00cd", "#34
 bright = ["#666666", "#ff0000", "#00ff00", "#ffff00", "#5c5cff", "#ff00ff", "#00ffff", "#ffffff"]
 ```
 
-Every key is optional: a color `[colors]` leaves unset comes from `user.css`,
-then from the default theme. Colors of the 256-color palette above 15 and
+Every key is optional: a color left unset keeps the default theme's, a dark
+one with `#d8dee9` text on `#151618`, and selected text inverted. Colors of the 256-color palette above 15 and
 24-bit colors are used as programs send them. Rich blocks pick up the colors
 when they are created, and Markdown code blocks are highlighted with the
 palette: comments `bright[0]`, strings `normal[2]`, numbers and constants
@@ -135,34 +131,3 @@ Actions:
 | `scroll_page_down` | `shift+pagedown` | idem |
 | `new_window` | | a new window in the shell's current directory |
 | `none` | | removes the shortcut: the key goes to the program |
-
-## user.css
-
-`user.css` gives the colors `[colors]` leaves unset, as CSS variables written
-`#rrggbb`; raterm reads nothing else from it. With `--web`, it is loaded after
-the page's stylesheet and can restyle anything in it, and `[colors]` goes
-over it.
-
-| Variable | Default | |
-| --- | --- | --- |
-| `--fg`, `--bg` | `#d8dee9`, `#151618` | default text and background |
-| `--cursor` | `#d8dee9` | cursor |
-| `--selection` | `var(--fg)` | background of selected text |
-| `--selection-text` | `var(--bg)` | selected text |
-| `--inline-code` | `#e8857f` | inline code in Markdown and HTML blocks, shown in a small box (`--web` only) |
-| `--c0` to `--c7` | | the 8 normal ANSI colors (black, red, green, yellow, blue, magenta, cyan, white) |
-| `--c8` to `--c15` | | their bright variants |
-
-```css
-:root {
-  --fg: #eaeaea;
-  --bg: #000000;
-  --cursor: #eaeaea;
-  --c0: #000000;
-  --c1: #cd0000;
-  /* ... up to --c15 */
-}
-```
-
-With `--web`, `.line` is a line of text, `.rich` a rich block and `.cursor`
-the cursor cell.
