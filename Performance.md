@@ -9,30 +9,30 @@ script `extra/bench/bench.py`.
 
 ## In short
 
-- **Throughput**: raterm takes 1.0 to 1.4 times GNOME Terminal's time to
-  display a large output, at 14 to 52 MiB/s against 14 to 58 MiB/s. The three other
+- **Throughput**: raterm takes 1.0 to 1.5 times GNOME Terminal's time to
+  display a large output, at 14 to 41 MiB/s against 14 to 47 MiB/s. The three other
   terminals are close to the precision of the measure (a few frames), so the
   ratios are lower bounds. Since the first measures, the fixes of the page,
-  M5, those of the core and the native grid (M6) made raterm 26 to 298 times faster (see
+  M5, those of the core and the native grid (M6) made raterm 21 to 304 times faster (see
   [below](#since-the-first-measures)).
-- **Latency** from a program's output to the screen, at 60 Hz: 25 ms median
-  for raterm, 22 ms for GNOME Terminal, 22 ms for Terminator and 19 ms for
-  Alacritty; at most 46 ms for raterm, 40 ms for the others.
-- **Startup**: 130 ms to the first frame, against 210 ms for GNOME
-  Terminal, 300 ms for Terminator and 167 ms for Alacritty.
-- **Memory**: 44 MiB idle (PSS, in one process: WebKit only starts with
-  the first block), against 25 MiB for GNOME Terminal, 48 MiB for Terminator
-  and 53 MiB for Alacritty. With 20 small Markdown blocks in view,
-  237 MiB: their web views share one WebKit process.
+- **Latency** from a program's output to the screen, at 60 Hz: 10 ms median
+  for raterm, 11 ms for GNOME Terminal, 11 ms for Terminator and 10 ms for
+  Alacritty; at most 21 ms for raterm, 21 ms for the others.
+- **Startup**: 131 ms to the first frame, against 197 ms for GNOME
+  Terminal, 300 ms for Terminator and 169 ms for Alacritty.
+- **Memory**: 67 MiB idle (PSS, in one process: WebKit only starts with
+  the first block), against 30 MiB for GNOME Terminal, 51 MiB for Terminator
+  and 150 MiB for Alacritty. With 20 small Markdown blocks in view,
+  368 MiB: their web views share one WebKit process.
 - **Scrollback**: since M5, a full scrollback no longer slows raterm down, up
-  to 1,000,000 lines; it costs about 339 bytes per line of memory, where VTE
+  to 1,000,000 lines; it costs about 291 bytes per line of memory, where VTE
   keeps its scrollback in files and stays flat.
 
 ## Setup
 
 - AMD Ryzen 9 5900X, 62 GiB of RAM, NVIDIA RTX 5060 Ti, Arch Linux, Hyprland
   0.56.2, one 2560x1440 screen at 60 Hz.
-- raterm at commit `1eed988` (release build, GTK 3 and Pango, WebKitGTK
+- raterm at commit `919ad21` (release build, GTK 3 and Pango, WebKitGTK
   2.54.1 for the blocks), GNOME Terminal 3.60.0 and Terminator 2.1.6 on VTE 0.84.1, Alacritty 0.17.0.
 - All four with the same font (UbuntuMono Nerd Font, 11 pt), a scrollback of
   10,000 lines (except for the scrollback measures), a black background and a
@@ -49,7 +49,10 @@ floating window opens with the script itself running inside it, which takes
 orders through a FIFO and paints colored markers; `grim` reads back a single
 pixel in the middle of the window until it has the expected color. A capture
 takes one compositor frame, so **every time is precise to about one frame**
-(17 ms at 60 Hz).
+(17 ms at 60 Hz), except latency: a small Wayland client of the bench
+(`extra/bench/probe`) captures the pixel frame after frame, and the
+compositor tells when each frame was presented, so latency is exact to the
+frame, without the time grim takes to start.
 
 - **Throughput**: the program writes a 4 MiB file to the terminal, then fills
   the screen with a marker color. *Drained* is when its write returns (the
@@ -58,9 +61,10 @@ takes one compositor frame, so **every time is precise to about one frame**
   256 colors, truecolor text with backgrounds, CJK with emoji, and random
   cursor moves without scrolling (like a full-screen program).
 - **Latency**: the program paints a small block in another color when it is
-  told to; the time is from the order to the frame showing the block, with a
-  random pause between samples to spread them over the frame. Typing is
-  not measured.
+  told to; the time is from the order to the presentation of the frame
+  showing the block, with a random pause between samples to spread them over
+  the frame. Typing is not measured. Measures before Oct 22, 2026 polled with
+  grim, which added its own 10 to 30 ms.
 - **Startup**: from the launch request to the first frame painted by the
   program, which fills the screen as soon as it starts. Hyprland's own time
   to open a window is included, the same for all.
@@ -91,8 +95,8 @@ The tables of these results are on [Performance tables](Performance-tables).
 
 ![throughput](https://git.tforgione.fr/tforgione/raterm/wiki/raw/bench/throughput.svg)
 
-raterm drains 4 MiB in 0.06 to 0.25 s, 1 to 4 times slower than the fastest of the
-others (the terminal state), and the screen catches up 0.03 to 0.06 s later. The
+raterm drains 4 MiB in 0.05 to 0.24 s, 1 to 3 times slower than the fastest of the
+others (the terminal state), and the screen catches up 0.04 to 0.06 s later. The
 CPU time is about 0.8 times the time to display.
 
 Tables: [Performance tables](Performance-tables#throughput).
@@ -100,6 +104,11 @@ Tables: [Performance tables](Performance-tables#throughput).
 ### Latency
 
 ![latency](https://git.tforgione.fr/tforgione/raterm/wiki/raw/bench/latency.svg)
+
+Whatever the terminal, the output waits for the compositor's next frame, so
+the samples spread over about one frame (17 ms at 60 Hz). raterm hands its
+frame to the compositor about 1.4 ms after the output reaches it, on a
+screen full of code (`extra/bench/trace.py`); the rest is the wait.
 
 Tables: [Performance tables](Performance-tables#latency).
 
@@ -117,7 +126,7 @@ Tables: [Performance tables](Performance-tables#startup-and-memory).
 
 raterm keeps its scrollback in memory in the core and only draws the rows on
 screen (see [Spec-Scrollback](Spec-Scrollback)): the latency and
-the output speed do not depend on its size, and a line costs about 339 bytes.
+the output speed do not depend on its size, and a line costs about 291 bytes.
 Alacritty keeps its whole scrollback in memory too, at about 4.1 KiB per line;
 VTE writes it to temporary files, so the memory of GNOME Terminal and
 Terminator does not grow.
@@ -126,8 +135,8 @@ Tables: [Performance tables](Performance-tables#scrollback).
 
 ### Blocks
 
-With 20 small Markdown blocks in view, raterm takes 237 MiB; with 200, most of
-them in the scrollback, 236 MiB. The web views of the blocks share one
+With 20 small Markdown blocks in view, raterm takes 368 MiB; with 200, most of
+them in the scrollback, 368 MiB. The web views of the blocks share one
 WebKit process, and only the blocks in view have one: a block that leaves
 the view only keeps its HTML and its height. Before they shared it, each
 block in view started a process of its own, about 200 MiB each.
@@ -145,7 +154,7 @@ by the core, a window of it in the page), then work on the core (styles built
 only when attributes change, all the pending output in one batch, the page
 taking all the pending events at once), the native grid, which replaced the
 page with Pango drawing, and last a core that renders the screen only when
-it is drawn made raterm 26 to 298 times faster to display 4 MiB
+it is drawn made raterm 21 to 304 times faster to display 4 MiB
 (see [the table](Performance-tables#since-the-first-measures)).
 
 ## Running it
@@ -153,8 +162,10 @@ it is drawn made raterm 26 to 298 times faster to display 4 MiB
 The windows open floating at the top left of the current workspace and do not
 take the focus; the screen must stay on that workspace until the end, and
 must not lock, as a hidden window cannot be read back (its run times out and
-is skipped). The script needs `grim` and Hyprland, and only ever closes the
-windows it opened.
+is skipped). The script needs `grim`, Hyprland and cargo (it builds
+`extra/bench/probe`), and only ever closes the windows it opened.
+`extra/bench/trace.py` splits raterm's latency into the stages of a redraw
+(see [Development](Development)).
 
 ```sh
 cargo build --release
