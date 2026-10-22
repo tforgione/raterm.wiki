@@ -99,6 +99,11 @@ without blocks at the memory of a native one (to be measured).
   Each key is optional: the default theme gives the colors left unset.
   `user.css` is gone (decided on Oct 22, 2026): once it only gave colors,
   `[colors]` was a second place for the same thing.
+- **Cursor**: as configured (`block`, `bar`, `underline`, blinking or not),
+  hollow while the window does not have the focus. Programs change its
+  shape and blinking with DECSCUSR (`CSI n q`), as vim does for a bar in
+  insert mode; `CSI 0 q` goes back to the configuration (decided on Oct 22,
+  2026).
 - **Alternate screen**: the same renderer, without history.
 
 What goes away: the grid, scrollback window and input code of `app.js`, and

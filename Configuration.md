@@ -30,6 +30,9 @@ not go unnoticed.
 | `keys` | table | | shortcuts, see below |
 
 The cursor is always drawn hollow when the window does not have the focus.
+Programs can change its shape and blinking (the DECSCUSR sequence, which vim
+uses for a bar in insert mode); `cursor.style` and `cursor.blink` are what
+they go back to.
 
 Markdown blocks read in a centered column of `markdown.max_width` columns:
 paragraphs, headings, lists, quotes and code blocks. Tables keep the whole
