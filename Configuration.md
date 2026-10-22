@@ -26,6 +26,7 @@ not go unnoticed.
 | `images.max_height` | integer | unset | maximum height of image, SVG and video blocks, in lines |
 | `blocks.font_family` | string | `"sans-serif"` | font of the text of Markdown and HTML blocks; their code uses `font.family` |
 | `blocks.font_size` | number | `12` | its size, in points; zooming applies to blocks created afterwards |
+| `blocks.background` | color | `colors.background` | background of blocks, as `"#rrggbb"`; always opaque |
 | `markdown.max_width` | integer | `120` | width of the centered column of text of Markdown blocks, in columns; `0` for the whole width |
 | `colors` | table | | the palette, see below |
 | `keys` | table | | shortcuts, see below |

@@ -37,6 +37,9 @@ Semantics:
 - The text of `md` and `html` blocks uses the font `[blocks] font_family` at
   `[blocks] font_size` points (`sans-serif`, 12 by default), and follows the
   zoom; their code uses the terminal's font.
+- Blocks have the terminal's background, or `[blocks] background`
+  (`#rrggbb`) to set them apart from the text; they stay opaque even when
+  the window is translucent (decided on Oct 22, 2026).
 - The text of `md` blocks (paragraphs, headings, lists, code) fits in a
   centered column of `[markdown] max_width` columns (120 by default, 0 for the
   whole width); tables keep the terminal's whole width.
