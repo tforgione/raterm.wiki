@@ -104,6 +104,11 @@ without blocks at the memory of a native one (to be measured).
   shape and blinking with DECSCUSR (`CSI n q`), as vim does for a bar in
   insert mode; `CSI 0 q` goes back to the configuration (decided on Oct 22,
   2026).
+- **Box drawing and block elements** (U+2500 to U+259F: `─│┌╭═║█▀░`…) are
+  drawn by raterm to fill their cell exactly, as alacritty and VTE do: the
+  glyphs of fonts rarely span the whole height of a cell, and the frames of
+  full-screen programs showed gaps between rows. Dashed lines keep the
+  font's glyphs, gaps being their point (decided on Oct 22, 2026).
 - **Opacity**: `[window] opacity` (from 0 to 1, 1 by default) makes the
   default background of the grid translucent, as in alacritty; cells with a
   background color of their own stay opaque, so that full-screen programs
