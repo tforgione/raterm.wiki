@@ -10,9 +10,9 @@ feature beyond it is written here first. It spans several pages:
 - [Rich output](Spec-Rich-output): the OSC 7117 protocol, its security, and
   `rat`.
 - [Scrollback](Spec-Scrollback): the unbounded scrollback kept by the core.
-- [Native grid](Spec-Native-grid): the text drawn by GTK, only rich blocks in
-  WebKit; the only view since Oct 22, 2026 (until then, a web page drew
-  everything).
+- [View](Spec-View): the window, the grid drawn by GTK with Pango, rich
+  blocks in WebKit web views, input, selection, search and appearance; until
+  Oct 22, 2026, a web page drew everything.
 
 ## Context and goal
 
@@ -74,8 +74,12 @@ validation before the next one.
    1,000,000 lines of scrollback, the latency and the time to display 4 MiB
    stay within 10% of the 10,000-line case, measured with `extra/bench`.
 7. **M6: native grid.** The text drawn by GTK with Pango, only rich blocks in
-   WebKit ([Native grid](Spec-Native-grid)): a prototype first (M6a), adopted
-   only if its latency and memory meet the criteria of that page.
+   WebKit: a prototype first (M6a), adopted only if its latency and memory
+   met its criteria. Done on Oct 22, 2026 (see [View](Spec-View#history)).
+
+M0 to M3 describe the first view, a web page in a `wry` web view (the DOM,
+the sandboxed iframe, `user.css`), which M6 replaced; they are kept as they
+were planned.
 
 M2 is the core of the value; if M1 takes too long, a degraded M1 is accepted
 (no mouse, no selection on the alternate screen) to reach M2 sooner.

@@ -36,13 +36,14 @@ Components on the Rust side:
   as one batch: a flood renders the screen once per batch, not per read.
 - `native`: the view, a `tao` window holding a GTK drawing area where the
   grid and the scrollback are drawn with Pango, and the web views of the rich
-  blocks over it (see [Native grid](Spec-Native-grid)).
+  blocks over it (see [View](Spec-View)).
 - Command line, compatible with alacritty: `-T`/`--title` (initial window
   title, which a title reset goes back to) and `-e`/`--command` (program and
   arguments run instead of the shell; takes all the arguments that follow).
 - `config`: TOML file in `$XDG_CONFIG_HOME/raterm/config.toml` (shell, font,
   scrollback size, colors, cursor, dynamic title, bold in bright colors, decorations,
-  height of images, width of Markdown text, font of blocks, shortcuts).
+  opacity, background image, height of images, width of Markdown text, font,
+  background and padding of blocks, shortcuts).
 
 Display model: the output is a vertical flow of blocks. On the main screen,
 each line that leaves the grid by the top goes to the scrollback, and a rich

@@ -36,7 +36,7 @@ After each batch of output, the core tells the view whether the screen or
 the scrollback changed, and the new title and modes (application cursor,
 mouse reporting); the view then reads what it draws from the terminal's
 state. The first versions drew everything in a web page instead, fed with
-JSON events: see [Spec-Native-grid](Spec-Native-grid) for why it changed.
+JSON events: see [Spec-View](Spec-View#history) for why it changed.
 
 ## Design decisions
 
