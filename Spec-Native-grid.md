@@ -7,7 +7,7 @@ Pango, and only rich blocks go through WebKit, as child web views placed in
 the flow. The page stops drawing the grid. This is tried first as a
 prototype on a branch, and adopted only if its measures meet the criteria of
 [M6a](#m6a-prototype). Adopted: merged into `main` on Oct 22, 2026, as the
-default view; the web view stays behind `--web` until [M6c](#m6c-switch).
+default view, then the only one the same day ([M6c](#m6c-switch)).
 
 ## Why
 
@@ -199,7 +199,7 @@ M1.
 
 The native view becomes the only one (decided on Oct 22, 2026); it was the
 default on the branch since Oct 21, then on `main` since Oct 22, with the web
-view behind `--web`. What goes away:
+view behind `--web`. Done on Oct 22, 2026. What went away:
 
 - the web view: `--web`, the `view` module, the page (`assets/`) and `wry`;
 - in the core, what only served the page: the JSON events of the screen
@@ -212,9 +212,9 @@ view behind `--web`. What goes away:
 ## Dependencies
 
 `gtk` already gives Cairo and Pango (`gtk::cairo`, `gtk::pango`); the child
-web views need the `webkit2gtk` crate directly, already pulled by `wry` in the
-same version (2.0), with its `v2_40` feature for `evaluate_javascript`. No
-other crate.
+web views need the `webkit2gtk` crate directly (2.0, the version `wry` pulled
+then), with its `v2_40` feature for `evaluate_javascript`. No other crate;
+`wry` went away with the web view (M6c).
 
 ## Open questions
 

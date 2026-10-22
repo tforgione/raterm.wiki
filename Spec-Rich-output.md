@@ -49,13 +49,17 @@ Semantics:
   Markdown source for `md`, the rendered text for `html`) and kept in the
   session export.
 
-Security: HTML is never run in the terminal's page itself. Each `html`/`md`
-block is rendered in an `<iframe sandbox>` without `allow-scripts`, with `srcdoc` and an injected stylesheet, resized to the
-height of its content through a `ResizeObserver` in the parent page. A program
-writing to the terminal must never be able to run JavaScript in the `raterm`
-process. An SVG is shown as an `<img>`, which never runs scripts. `<a href>`
-links are opened through `xdg-open` by the Rust core (http, https and mailto
-only), never in the web view.
+Security: a program writing to the terminal must never be able to run
+JavaScript in the `raterm` process. Each block is a WebKit web view of its
+own, whose document is the block alone, loaded from a string with raterm's
+stylesheet: the scripts of the document never run (JavaScript markup
+disabled), and its content security policy (`default-src 'none'`) only
+allows inline styles, `data:` images and the media server. raterm's own
+scripts in it (measuring its height, highlighting the matches of a search)
+run from the API. An SVG is shown as an `<img>`, which never runs scripts.
+`<a href>` links open on a click only, through `xdg-open` by the Rust core
+(http, https and mailto only); every other navigation is refused, among
+them those a document starts on its own (`<meta http-equiv="refresh">`).
 
 Videos and audio: WebKitGTK's player goes through GStreamer (it needs
 `gst-plugins-good`, and `gst-libav` for H.264) and only plays http(s),
@@ -77,7 +81,7 @@ script test this variable and fall back to plain text otherwise. `TERM` stays
 
 ## Companion CLI tool: rat
 
-Second binary of the same Cargo workspace, without any dependency on wry. It
+Second binary of the same Cargo workspace, without GTK nor WebKit. It
 reads a file or stdin, picks the `kind` from the extension or a flag, encodes
 and writes the OSC 7117 sequence on stdout. Outside of `raterm` (no
 `RATERM`), it falls back to a reasonable text output instead of polluting the

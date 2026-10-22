@@ -38,11 +38,10 @@ RATERM_UPDATE_SNAPSHOTS=1 cargo test --test snapshots
 
 - Rust stable, edition 2024; `clippy -D warnings` and `fmt --check` clean.
 - Code and comments in English; comments explain why, not what.
-- The page is vanilla HTML, CSS and JavaScript: no framework, no bundler, no
-  dependency, no `eval`, no `innerHTML` with content from the terminal outside
-  the sandboxed frames.
-- The core must stay testable without a window: only the views (`native`,
-  `view`) know about the window, GTK and WebKit.
+- Rich blocks run no script of theirs; raterm's own scripts in them (height,
+  search highlights) never build markup from the terminal's content.
+- The core must stay testable without a window: only `native` knows about
+  the window, GTK and WebKit.
 - Dependencies are limited to the ones listed in the [specification](Spec);
   any other needs a justification.
 - Linux only, no platform-specific code for other systems.

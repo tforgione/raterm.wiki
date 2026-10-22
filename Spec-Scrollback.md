@@ -3,8 +3,9 @@
 Part of the [specification](Spec). Milestone M5.
 
 Decided on Oct 20, 2026: the core keeps the whole scrollback, without any
-limit by default, and the page only holds a window of it, loaded as the user
-scrolls. The details below are proposed.
+limit by default. Until M6, the page of the web view held a window of 5,000
+entries of it, loaded as the user scrolled; since M6, the native view draws
+the part in view straight from the core.
 
 ## Why
 
@@ -29,102 +30,56 @@ terminal down: an unbounded one has to live in the core.
 ## Model
 
 - The core keeps the **history**: an ordered list of entries, each a logical
-  line (the rows of a soft-wrapped line joined, as runs, like in events) or a
-  rich block (as rendered for the page). Each entry has a number, increasing
-  and never reused, by which the core and the page refer to it even after
-  older entries are dropped.
+  line (the rows of a soft-wrapped line joined, as runs, like the screen's)
+  or a rich block (as rendered, ready for its web view). Each entry has a
+  number, increasing and never reused, by which the view refers to it even
+  after older entries are dropped; row `y` of the screen is `next + y`.
 - `alacritty_terminal`'s history stays a buffer, drained into the core's
-  history after each batch, as it is today drained to the page.
+  history after each batch.
 - `scrollback` in the config becomes the maximum number of entries kept by
   the core; unset means unbounded, the default. Past it, the oldest entries
   are dropped.
-- The page holds the **window**: a contiguous range of entries, at most
-  `WINDOW` of them, plus the screen. `WINDOW` is a constant of the core
-  (`history.rs`), given to the page, not an option: 5,000, as the latency
-  measured above is flat up to 10,000. Above and below the window, spacers
-  stand for the entries that are not loaded, so that the scrollbar keeps the
-  size and position of the whole scrollback.
+- A block with an `id` replaces its entry, which keeps its number; when the
+  block with that id has been dropped, the new one is a new entry.
 
-## Events and messages
-
-Core → page:
-
-- `scroll_out` and `block` carry the number of their entry (`"entry": N`);
-  the next row of a soft-wrapped line comes with the same number, and
-  continues it. The page appends them only when its window ends at the last
-  entry (the user follows the output); otherwise it only grows the spacer
-  below. A `block` with `"replace": true` replaces its entry, which keeps
-  its number; when the block with that id has been dropped, the new one is a
-  new entry.
-- Each update that changes the history ends with its range,
-  `{"type":"history","first":N,"next":M}` (entries `N..M`), from which the
-  page sizes its spacers and drops the entries past the cap.
-- In a single batch, the core sends at most the last `WINDOW` entries that
-  scrolled out: the older ones would be dropped by the page before being
-  shown. While the page is busy, the events of the next batches wait and go
-  in a single call, trimmed by the same rule; the page applies it to the
-  events of a frame too. A flood of output then costs the page per frame, not
-  per line.
-- `{"type":"entries","entries":[{"entry":N,"line":…} | {"entry":N,"block":…}]}`
-  answers a request of the page.
-- `{"type":"found","entry":N,"start":…,"end":…}`, or
-  `{"type":"found","entry":null}`, answers a search. `N` is an entry, or
-  `next + y` for row `y` of the screen; `start` and `end` are offsets in the
-  lowercased text, in UTF-16 code units as the page counts them.
-
-Page → core:
-
-- `{"type":"entries","from":N,"count":C}` asks for entries `N..N+C`; the
-  core sends those it keeps, `WINDOW` at most.
-- `{"type":"search","query":"…","entry":N,"at":O,"backwards":true}` asks for
-  the match next to offset `O` of entry `N`, or from the end without `entry`.
-
-Clearing the scrollback (`ESC [ 3 J`) is not handled, as before M5.
+Clearing the scrollback (`ESC [ 3 J`) is not handled.
 
 ## Scrolling
 
-- Following the output (at the bottom): the window is the last entries; new
-  entries are appended and the oldest ones leave the DOM (not the core).
-- Scrolling up close to the top of the window (less than a screen of content
-  left above it): the page asks for the previous entries, inserts them above
-  without moving the view (scroll anchoring), and drops as many at the bottom
-  if the window goes past `WINDOW`. The same downwards when the window does
-  not end at the last entry.
-- Jumping (dragging the scrollbar into a spacer, `scroll_page_up` far away):
-  the page turns the position into an entry number and asks for a window
-  around it.
-- Spacer heights are estimates: an unloaded entry counts for one row, which
-  is exact for most lines and stable, so that the view does not jump as
-  entries load (soft-wrapped lines and blocks are taller). Past 16 million
-  pixels, more than an element can be high, rows get thinner. While the
-  window changes, the entry at the top of the view stays in place.
-- A key press goes back to the bottom, reloading the last entries if the
-  window does not end there.
+- The view draws the entries in view, from a position counted in rows from
+  the bottom of the flow: a line takes its rows at the window's width, a
+  block the height its web view measured. Only blocks in view have a web
+  view; a block's height is kept when its view goes.
+- Following the output (at the bottom), new output shows up as it comes.
+  Scrolled up, the view stays on the same content while output comes; a key
+  press goes back to the bottom.
+- While scrolling, a thin indicator at the right edge shows where the view
+  is in the flow, counting a row per line and blocks at their measured
+  height; it fades within a second, and output does not show it.
 
 ## Search
 
 The core searches the text of the lines of the history and of the screen,
 ignoring case, and wraps around; in blocks, the Markdown source of `md`
 blocks and the text of `html` blocks without their tags (since Oct 21,
-2026). The page loads the window around the match, highlights it and every
-match loaded, as before; a match in a block scrolls to the block, whose
-frame runs no script to highlight it. Next and previous continue from the
-match.
+2026). The answer is an entry and offsets in its lowercased text, in UTF-16
+code units as WebKit counts them. The view scrolls to put the match in the
+middle and highlights the matches in view; in a block, raterm's own script
+highlights them, as the block's document runs no script. Next and previous
+continue from the match.
 
 ## Selection and copy
 
-The native selection works within the loaded window, that is up to `WINDOW`
-entries. A selection cannot extend past the window; copying more (a whole
-command's output) will go through the core, after M5.
+A selection goes from a cell of an entry, or of a row of the screen, to
+another, over the whole flow: blocks in it copy as their text (the Markdown
+source of `md` blocks, the text of `html` blocks). Text selected inside a
+block is WebKit's own selection, one at a time with the terminal's.
 
 ## Tests and measures
 
 - Unit tests of the history in the core: numbering and soft wraps, cap,
-  requests outside of the history, blocks dropped then sent again, a flood
-  sending only the last `WINDOW` entries, search over the scrollback and the
-  screen.
-- The snapshot events gain entry numbers: the `.out` files are regenerated,
-  and their diff reviewed.
+  blocks dropped then inserted again, search over the scrollback, the screen
+  and the blocks.
 - M5 criterion: with 1,000,000 lines of history, the latency and the time to
   display 4 MiB stay within 10% of the 10,000-line case, measured with
   `extra/bench`; the memory of the core per line is measured and written on

@@ -9,14 +9,14 @@ feature beyond it is written here first. It spans several pages:
   emulation.
 - [Rich output](Spec-Rich-output): the OSC 7117 protocol, its security, and
   `rat`.
-- [Frontend](Spec-Frontend): the page in the web view.
 - [Scrollback](Spec-Scrollback): the unbounded scrollback kept by the core.
 - [Native grid](Spec-Native-grid): the text drawn by GTK, only rich blocks in
-  WebKit; the default view since Oct 22, 2026.
+  WebKit; the only view since Oct 22, 2026 (until then, a web page drew
+  everything).
 
 ## Context and goal
 
-Build a terminal emulator in Rust whose display area is a web view: classic
+Build a terminal emulator in Rust whose output can hold web content: classic
 output (text, ANSI colors, cursor) is rendered as in any terminal, but a
 program can also insert HTML, rendered Markdown, images and SVG, inline, at
 the cursor position. Name: `raterm` (the terminal binary), with the companion
@@ -84,24 +84,23 @@ M2 is the core of the value; if M1 takes too long, a degraded M1 is accepted
 
 - Rust stable, edition 2024, `cargo clippy -- -D warnings` and
   `cargo fmt --check` clean at every commit.
-- Required crates: `wry` + `tao` (window and web view, already used in the
-  webapp project), `portable-pty`, `alacritty_terminal`, `comrak` (Markdown,
-  with the `table` extension, and its `syntect-fancy` feature to highlight
+- Required crates: `tao` (the window), `gtk` (drawing the grid with Cairo
+  and Pango, and the primary selection; the version `tao` pulls),
+  `webkit2gtk` (the web views of rich blocks), `portable-pty`,
+  `alacritty_terminal`, `comrak` (Markdown, with the `table` extension, and its `syntect-fancy` feature to highlight
   code blocks on the Rust side, as blocks run no script: `syntect` in pure
   Rust, about 3 MB of language definitions), `base64`, `serde`/`serde_json`,
   `clap` for `rat` and the options of `raterm`, `ureq` for `rat
   --allow-network` (an HTTP client in pure Rust, without any external
-  process), `toml` for the config, `gtk` for the primary selection (already
-  pulled by `tao`, same version). No other dependency without a justification
-  in the commit.
-- Target: Linux only, X11 and Wayland through WebKitGTK (what wry uses on
-  Linux). No code specific to macOS or Windows, no dead `cfg`.
-- Frontend: vanilla HTML/CSS/JS, a single file per type, no Node, no bundler,
-  no external JS dependency. No `eval`, no `innerHTML` with content coming from
-  the pty outside of the sandboxed iframe.
+  process), `toml` for the config. No other dependency without a
+  justification in the commit.
+- Target: Linux only, X11 and Wayland through GTK3 and WebKitGTK. No code
+  specific to macOS or Windows, no dead `cfg`.
+- Rich blocks run none of their own scripts; raterm's scripts in them never
+  build markup from the content of the pty, and use no `eval`.
 - The core (`pty`, `term`, `rich`, `media`, `session`, `config`) is a library
-  testable without a window;
-  `view` is the only module that knows wry. `cargo test` passes in headless CI.
+  testable without a window; `native` is the only module that knows the
+  window, GTK and WebKit. `cargo test` passes in headless CI.
 - AGPL-3.0 license, Forgejo repository (git.tforgione.fr), README in English,
   code comments in English.
 - Atomic commits, messages in the imperative, without trailer (no
@@ -116,8 +115,8 @@ M2 is the core of the value; if M1 takes too long, a degraded M1 is accepted
   allows it, it is not built).
 - kitty and Sixel graphics protocols: a program that wants to show an image in
   `raterm` goes through OSC 7117. A Sixel → `img` bridge could come in v2.
-- Ligatures, GPU rendering, Alacritty's performance: the web view is accepted
-  as a ceiling.
+- Ligatures, GPU rendering, Alacritty's performance: drawing on the CPU with
+  Cairo and Pango is accepted as a ceiling.
 - macOS and Windows.
 - Running JavaScript in rich blocks, interactive widgets sending events back
   to the program: v1 is read-only, a security decision as much as a scope one.

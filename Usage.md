@@ -9,7 +9,6 @@ raterm --title NAME -e COMMAND ARGS...
 | --- | --- |
 | `-T`, `--title TITLE` | initial window title (default `raterm`); a program resetting its title goes back to this one |
 | `-e`, `--command COMMAND...` | program and arguments to run instead of the shell; takes all the remaining arguments, like in alacritty and xterm |
-| `--web` | draw everything in a web view, as the first versions did; it goes away soon |
 
 The options are the same as alacritty's, so scripts written for it work
 unchanged:
