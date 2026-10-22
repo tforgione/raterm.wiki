@@ -9,21 +9,21 @@ script `extra/bench/bench.py`.
 
 ## In short
 
-- **Throughput**: raterm takes 0.8 to 1.4 times GNOME Terminal's time to
-  display a large output, at 14 to 47 MiB/s against 14 to 58 MiB/s. The three other
+- **Throughput**: raterm takes 1.0 to 1.4 times GNOME Terminal's time to
+  display a large output, at 14 to 52 MiB/s against 14 to 58 MiB/s. The three other
   terminals are close to the precision of the measure (a few frames), so the
   ratios are lower bounds. Since the first measures, the fixes of the page,
-  M5, those of the core and the native grid (M6) made raterm 24 to 303 times faster (see
+  M5, those of the core and the native grid (M6) made raterm 26 to 298 times faster (see
   [below](#since-the-first-measures)).
-- **Latency** from a program's output to the screen, at 60 Hz: 27 ms median
-  for raterm, 23 ms for GNOME Terminal, 22 ms for Terminator and 19 ms for
-  Alacritty; at most 49 ms for raterm, 35 ms for the others.
-- **Startup**: 131 ms to the first frame, against 210 ms for GNOME
+- **Latency** from a program's output to the screen, at 60 Hz: 25 ms median
+  for raterm, 22 ms for GNOME Terminal, 22 ms for Terminator and 19 ms for
+  Alacritty; at most 46 ms for raterm, 40 ms for the others.
+- **Startup**: 130 ms to the first frame, against 210 ms for GNOME
   Terminal, 300 ms for Terminator and 167 ms for Alacritty.
-- **Memory**: 49 MiB idle (PSS, in one process: WebKit only starts with
+- **Memory**: 44 MiB idle (PSS, in one process: WebKit only starts with
   the first block), against 25 MiB for GNOME Terminal, 48 MiB for Terminator
   and 53 MiB for Alacritty. With 20 small Markdown blocks in view,
-  240 MiB: their web views share one WebKit process.
+  237 MiB: their web views share one WebKit process.
 - **Scrollback**: since M5, a full scrollback no longer slows raterm down, up
   to 1,000,000 lines; it costs about 339 bytes per line of memory, where VTE
   keeps its scrollback in files and stays flat.
@@ -32,13 +32,13 @@ script `extra/bench/bench.py`.
 
 - AMD Ryzen 9 5900X, 62 GiB of RAM, NVIDIA RTX 5060 Ti, Arch Linux, Hyprland
   0.56.2, one 2560x1440 screen at 60 Hz.
-- raterm at commit `71d5d90` (release build, GTK 3 and Pango, WebKitGTK
+- raterm at commit `1eed988` (release build, GTK 3 and Pango, WebKitGTK
   2.54.1 for the blocks), GNOME Terminal 3.60.0 and Terminator 2.1.6 on VTE 0.84.1, Alacritty 0.17.0.
 - All four with the same font (UbuntuMono Nerd Font, 11 pt), a scrollback of
   10,000 lines (except for the scrollback measures), a black background and a
   1200x800 floating window, without menu bar (GNOME Terminal) or title bar
   (Terminator). The grids differ with each terminal's cells and margins:
-  gnome-terminal 169x49, terminator 169x49, alacritty 171x50, raterm 170x49.
+  raterm 170x49, gnome-terminal 169x49, terminator 169x49, alacritty 171x50.
 - 5 runs of everything per terminal (2 for the scrollback), on a desktop in
   use: medians are given.
 
@@ -91,7 +91,7 @@ The tables of these results are on [Performance tables](Performance-tables).
 
 ![throughput](https://git.tforgione.fr/tforgione/raterm/wiki/raw/bench/throughput.svg)
 
-raterm drains 4 MiB in 0.06 to 0.24 s, 1 to 4 times slower than the fastest of the
+raterm drains 4 MiB in 0.06 to 0.25 s, 1 to 4 times slower than the fastest of the
 others (the terminal state), and the screen catches up 0.03 to 0.06 s later. The
 CPU time is about 0.8 times the time to display.
 
@@ -126,8 +126,8 @@ Tables: [Performance tables](Performance-tables#scrollback).
 
 ### Blocks
 
-With 20 small Markdown blocks in view, raterm takes 240 MiB; with 200, most of
-them in the scrollback, 240 MiB. The web views of the blocks share one
+With 20 small Markdown blocks in view, raterm takes 237 MiB; with 200, most of
+them in the scrollback, 236 MiB. The web views of the blocks share one
 WebKit process, and only the blocks in view have one: a block that leaves
 the view only keeps its HTML and its height. Before they shared it, each
 block in view started a process of its own, about 200 MiB each.
@@ -145,7 +145,7 @@ by the core, a window of it in the page), then work on the core (styles built
 only when attributes change, all the pending output in one batch, the page
 taking all the pending events at once), the native grid, which replaced the
 page with Pango drawing, and last a core that renders the screen only when
-it is drawn made raterm 24 to 303 times faster to display 4 MiB
+it is drawn made raterm 26 to 298 times faster to display 4 MiB
 (see [the table](Performance-tables#since-the-first-measures)).
 
 ## Running it
