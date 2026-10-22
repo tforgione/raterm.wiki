@@ -22,6 +22,7 @@ not go unnoticed.
 | `cursor.style` | string | `"block"` | `block`, `bar` or `underline` |
 | `cursor.blink` | bool | `false` | |
 | `window.decorations` | bool | `true` | window title bar and borders |
+| `window.opacity` | number | `1` | opacity of the default background of the grid, from `0` to `1`; cells with a background color and blocks stay opaque |
 | `images.max_height` | integer | unset | maximum height of image, SVG and video blocks, in lines |
 | `blocks.font_family` | string | `"sans-serif"` | font of the text of Markdown and HTML blocks; their code uses `font.family` |
 | `blocks.font_size` | number | `12` | its size, in points; zooming applies to blocks created afterwards |

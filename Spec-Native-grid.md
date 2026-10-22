@@ -104,6 +104,13 @@ without blocks at the memory of a native one (to be measured).
   shape and blinking with DECSCUSR (`CSI n q`), as vim does for a bar in
   insert mode; `CSI 0 q` goes back to the configuration (decided on Oct 22,
   2026).
+- **Opacity**: `[window] opacity` (from 0 to 1, 1 by default) makes the
+  default background of the grid translucent, as in alacritty; cells with a
+  background color of their own stay opaque, so that full-screen programs
+  stay readable. The compositor may blur what is behind. Blocks stay
+  opaque: WebKit repaints what changes (a selection) over what was there,
+  and a translucent block built up its background where it was repainted
+  (decided on Oct 22, 2026).
 - **Alternate screen**: the same renderer, without history.
 
 What goes away: the grid, scrollback window and input code of `app.js`, and
