@@ -225,4 +225,8 @@ then), with its `v2_40` feature for `evaluate_javascript`. No other crate;
    to stay on GTK3 until M6 is done, then to measure the native view again,
    and to move to GTK4 only if the results leave room for its renderer to do
    better. GTK3 and GTK4 cannot live in one process, so the web view can only
-   go with it.
+   go with it. Measured on Oct 22, 2026 (see [Performance](Performance)):
+   raterm displays a large output as fast as GNOME Terminal and Terminator,
+   and its median latency is 27 ms against 22 ms for Terminator, which is
+   GTK3 too. GTK3 is then not what limits raterm: it stays on GTK3 for now
+   (decided on Oct 22, 2026).
