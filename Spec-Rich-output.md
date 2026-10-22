@@ -40,6 +40,13 @@ Semantics:
 - Blocks have the terminal's background, or `[blocks] background`
   (`#rrggbb`) to set them apart from the text; they stay opaque even when
   the window is translucent (decided on Oct 22, 2026).
+- With `[blocks] padding` (in columns), an `md` block is only as wide as its
+  column of text, or its widest table, plus that padding on each side,
+  centered: on its sides, the terminal's background shows (an image, or the
+  desktop through a translucent window). Its web view measures the natural
+  width of its tables (`max-content`, whatever its own width) as it
+  measures its height. Unset, blocks take the whole width (decided on Oct
+  22, 2026).
 - The text of `md` blocks (paragraphs, headings, lists, code) fits in a
   centered column of `[markdown] max_width` columns (120 by default, 0 for the
   whole width); tables keep the terminal's whole width.
