@@ -34,6 +34,23 @@ then rewrite the snapshots and review their diff:
 RATERM_UPDATE_SNAPSHOTS=1 cargo test --test snapshots
 ```
 
+## Performance
+
+`extra/bench/bench.py` measures raterm against other terminals from outside
+(see [Performance](Performance)). To see where raterm's own latency goes,
+the `trace` feature timestamps each stage of a redraw, from the read of the
+pty to the frame GTK hands to the compositor, into the file named by
+`RATERM_TRACE`; without the feature, none of it is built.
+
+```sh
+extra/bench/trace.py --code   # builds raterm with the feature in target/trace
+```
+
+prints the median time of each stage since the order, then when the frame
+was presented. The bench's latency is read by `extra/bench/probe`, a small
+Wayland client (wlr-screencopy) in a crate of its own, so that its
+dependencies stay out of raterm's.
+
 ## Conventions
 
 - Rust stable, edition 2024; `clippy -D warnings` and `fmt --check` clean.

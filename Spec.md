@@ -93,7 +93,9 @@ M2 is the core of the value; if M1 takes too long, a degraded M1 is accepted
   `clap` for `rat` and the options of `raterm`, `ureq` for `rat
   --allow-network` (an HTTP client in pure Rust, without any external
   process), `toml` for the config. No other dependency without a
-  justification in the commit.
+  justification in the commit. The bench's probe (`extra/bench/probe`), a
+  crate apart from the workspace, uses `wayland-client` and
+  `wayland-protocols-wlr` to read when the compositor presents a frame.
 - Target: Linux only, X11 and Wayland through GTK3 and WebKitGTK. No code
   specific to macOS or Windows, no dead `cfg`.
 - Rich blocks run none of their own scripts; raterm's scripts in them never
