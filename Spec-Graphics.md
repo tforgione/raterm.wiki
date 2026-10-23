@@ -113,16 +113,25 @@ each protocol do, without claiming to be one of them (`TERM` stays
   error, and programs fall back to direct (decided on Oct 23, 2026): over
   ssh, a remote program would otherwise make raterm read a local file. Some
   programs may then show no image over ssh; this is accepted.
-- **Deletion**: all (`d=a`), by image (`d=i`, `d=n`), at the cursor (`d=c`),
-  the uppercase forms also freeing the image; others are answered as
-  unsupported.
+- **Deletion**: all on screen (`d=a`), by image (`d=i`, `d=n`), at the
+  cursor (`d=c`), the uppercase forms also freeing the image; the others
+  are ignored, as deleting is not answered.
 - **Layers**: a negative `z` draws under the text, otherwise over it.
-- **Unicode placeholders** (`U=1`, a virtual placement): the image shows
-  where the grid holds U+10EEEE, its id in the foreground color, its row and
-  column in the diacritics, as kitty specifies. The placeholders are text, so
-  the image follows everything text does, and they pass through tmux. yazi's
-  `Kgp` driver is believed to use them (to check in M7d). They are left out
-  of copies and searches.
+- **Unicode placeholders** (`U=1`, a virtual placement of `c × r` cells):
+  the image shows where the grid holds U+10EEEE, its id in the foreground
+  color (256 or 24-bit, a third diacritic for the high byte), its
+  placement in the underline color (any of the image's if none), its row
+  and column in the diacritics of kitty's `rowcolumn-diacritics.txt`, the
+  missing ones taken from the placeholder on the left, as kitty specifies.
+  The image fits the cells, its aspect ratio kept, centered, as kitty 0.49
+  draws it. The placeholders are text, so the image follows everything text
+  does, and they pass through tmux (with `allow-passthrough on`); they are
+  blanks in copies and searches. Only deleting by image removes a virtual
+  placement, not `d=a` nor `d=c`.
+- **Through tmux**, the ids in 24-bit colors arrive only if tmux knows the
+  terminal has them: raterm exports `COLORTERM=truecolor` (Oct 23, 2026).
+  Without it, tmux turned them into 256 colors and
+  `kitten icat --unicode-placeholder` showed nothing.
 - **Replies** are built only from numbers (`i`, `I`, `p`) and fixed error
   codes (`ENOENT`, `EINVAL`, `EBADF`…), never from what the program sent.
 - **Compression** (`o=z`, zlib) is taken, inflated to 64 MiB at most:

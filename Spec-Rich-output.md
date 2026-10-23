@@ -90,7 +90,9 @@ megabytes through the connection. `raterm` itself plays any video or audio it
 receives.
 
 Detection from programs: `raterm` exports `RATERM=1` and
-`TERM_PROGRAM=raterm` in the shell's environment. `rat` and any compatible
+`TERM_PROGRAM=raterm` in the shell's environment, and `COLORTERM=truecolor`
+as other terminals do, which tmux needs to pass 24-bit colors on (and with
+them the ids of kitty's placeholders, see [Graphics](Spec-Graphics)). `rat` and any compatible
 script test this variable and fall back to plain text otherwise. `TERM` stays
 `xterm-256color` so that existing programs work.
 
