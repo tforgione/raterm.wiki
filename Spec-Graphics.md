@@ -37,8 +37,8 @@ each protocol do, without claiming to be one of them (`TERM` stays
   otherwise (see [kitty](#kitty)), before the DA1 that programs send after it.
 - **Size in pixels**, which programs need to size an image to cells: the pty
   gets the text area in pixels (`TIOCSWINSZ`'s `ws_xpixel`, `ws_ypixel`),
-  and the core answers `CSI 14 t` (text area) and `CSI 16 t` (cell). This is
-  missing today (`ya env` in raterm: `width: 0, height: 0`).
+  and the core answers `CSI 14 t` (text area) and `CSI 16 t` (cell). Until
+  M7a, `ya env` in raterm gave `width: 0, height: 0`.
 
 ## Model
 
@@ -47,38 +47,42 @@ each protocol do, without claiming to be one of them (`TERM` stays
   and the APC of kitty out of the bytes, as it does for OSC 7117; `vte`
   ignores APC anyway.
 - **An image** is its pixels (RGBA), or for PNG its bytes and its size, read
-  from the `IHDR` chunk: the core never decodes PNG, the view does.
-- **A placement** puts an image at a cell: the number of its row in the flow
-  ([Scrollback](Spec-Scrollback): row `y` of the screen is `next + y`) and a
-  column, over a number of columns and rows, with an offset in pixels inside
-  the first cell (kitty's `X`, `Y`). It covers the cells as they are, whatever
-  their text.
-- **On the main screen**, placements scroll with their rows into the history,
-  and are kept there, as rich blocks are. A resize does not move them: a
-  placement stays on its row, which may now wrap.
-- **On the alternate screen**, placements live with the screen, and are
-  dropped when the program leaves it.
-- **Clearing** (`CSI 2 J`, `CSI 3 J`, `ESC c`) drops the placements on screen.
+  from the `IHDR` chunk: the core never decodes PNG, the view does. It keeps
+  the size of a cell when it was placed.
+- **Cells show images** (decided on Oct 23, 2026): placing an image marks
+  each cell it covers with its slice, the image's number and the row and
+  column of the cell in it. The mark is kept in the cell of
+  `alacritty_terminal`, as a hyperlink that raterm never shows as a link,
+  and a row of the history keeps it in its runs. The image then follows its
+  cells wherever the terminal moves them: scrolling into the history, lines
+  inserted or deleted, `CSI 2 J` moving the screen to the history, a resize
+  wrapping rows as text. Anchoring an image to a row number instead would
+  drift: a soft-wrapped line joins two rows into one entry. kitty's unicode
+  placeholders are the same idea, carried by the text itself (see
+  [kitty](#kitty)).
+- **Writing in a cell** replaces it, mark included: only that cell of the
+  image goes, as in foot. Programs erase an image by writing spaces over it,
+  as yazi does.
+- **On the alternate screen**, the images placed there are dropped when the
+  program leaves it, and those it no longer shows when another one comes.
 - **Quota**: images take at most 320 MiB of decoded pixels in all, as kitty
-  allows; past it, the images with the oldest placements are dropped, and
-  their cells show blank. An image that alone exceeds 64 MiB decoded, or
-  whose payload exceeds 64 MiB, is refused.
+  allows; past it, the oldest images are dropped, and their cells show
+  blank. An image that alone exceeds 64 MiB decoded, or whose payload
+  exceeds 64 MiB, is refused.
 
 ## Sixel
 
 - `DCS P1 ; P2 ; P3 q … ST`: raster attributes (`"`), color registers (`#`,
-  RGB and HLS), repeat (`!`), carriage return (`$`), next band (`-`). P2 = 1
-  leaves unset pixels transparent; otherwise they take the background color.
-  Registers start from the VT340 palette, private to each image.
+  RGB and HLS), repeat (`!`), carriage return (`$`), next band (`-`). Pixels
+  left unset are transparent, whatever P2: the cells' background shows, which
+  is the background color P2 asks for. The aspect ratio (P1, and in raster
+  attributes) is taken as 1:1, as encoders now send. Registers start from
+  the VT340 palette, private to each image.
 - The image is placed at the cursor, covering the cells its size in pixels
-  spans at the current cell size. The cursor ends on the row below the
-  image, in the column where it started, scrolling the screen if the image
-  is taller than what is left, as xterm and foot do with Sixel scrolling.
-- **Text over an image**: output written over cells of a Sixel image (the
-  damage `alacritty_terminal` reports for a row, with its columns) drops the
-  image: programs erase an image by writing spaces over it, as yazi does.
-  foot cuts only the cells written over; dropping the whole image is simpler,
-  and can be refined if a program needs it.
+  spans at the current cell size, cut at the right edge. The cursor ends on
+  the row below the image, in the column where it started, scrolling the
+  screen if the image is taller than what is left, as foot 1.28 does (an
+  image of 4 rows at row 3, column 5 leaves the cursor at row 7, column 5).
 - A repeat count, or raster attributes, past the size of the text area are
   clipped there: a program cannot make raterm allocate more.
 
@@ -116,12 +120,12 @@ each protocol do, without claiming to be one of them (`TERM` stays
 
 ## View
 
-- The view draws placements in view after the rows, over or under the text
-  per their layer, cropped to the text area: a Cairo surface per image, made
-  when it first shows and dropped with it. PNG goes through gdk-pixbuf, with
+- The view draws the slice of each marked cell with its row, over or under
+  the text per its layer, so that the kept image of the row holds it: a
+  Cairo surface per image, made when it first shows and dropped with it. PNG goes through gdk-pixbuf, with
   the loader forced to PNG (`gdk_pixbuf_loader_new_with_type`) so that the
   bytes of a program never reach another loader.
-- A placement keeps its size in cells: the zoom scales it with the text.
+- An image keeps its size in cells: the zoom scales it with the text.
 - Rows under an image are drawn again as their images change, as for text.
 
 ## Security
@@ -146,7 +150,7 @@ each protocol do, without claiming to be one of them (`TERM` stays
 4. **M7d: placeholders.** Criterion: yazi previews images with `Kgp`, and
    `kitten icat --unicode-placeholder` works inside tmux.
 
-Tests: the decoders and the placements in the core's unit tests (scrolling,
+Tests: the decoders and the marked cells in the core's unit tests (scrolling,
 clearing, quota, alternate screen); `.in` captures of `img2sixel` and
 `kitten icat` recorded with `script` for the snapshots. Comparisons: kitty
 for its protocol, foot (1.28) for Sixel.
