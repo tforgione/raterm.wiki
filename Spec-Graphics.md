@@ -53,7 +53,7 @@ each protocol do, without claiming to be one of them (`TERM` stays
   each cell it covers with its slice, the image's number and the row and
   column of the cell in it. The mark is kept in the cell of
   `alacritty_terminal`, as a hyperlink that raterm never shows as a link,
-  and a row of the history keeps it in its runs. The image then follows its
+  and a row of the history keeps its slices beside its runs. The image then follows its
   cells wherever the terminal moves them: scrolling into the history, lines
   inserted or deleted, `CSI 2 J` moving the screen to the history, a resize
   wrapping rows as text. Anchoring an image to a row number instead would
