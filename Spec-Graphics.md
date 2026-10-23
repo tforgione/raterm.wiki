@@ -17,7 +17,8 @@ grid, not blocks.
 - **kitty's protocol** is newer and richer (true colors, transparency,
   placements and deletion by id). Recent programs prefer it when it is
   there: on Oct 23, 2026, `ya env` showed yazi 26.9 picking it in kitty
-  (`kgp: true`, driver `Kgp`), and kitty does not support Sixel.
+  (`kgp: true`, driver `Kgp`), and kitty does not support Sixel. In foot,
+  which has only Sixel, it picked `Sixel`.
 - In raterm, yazi found neither and fell back to ueberzugpp: no preview.
 
 ## Announcing
@@ -26,10 +27,12 @@ Programs probe the terminal; raterm answers as the terminals that support
 each protocol do, without claiming to be one of them (`TERM` stays
 `xterm-256color`, no `KITTY_WINDOW_ID`).
 
-- **DA1** (`CSI c`): `CSI ? 62 ; 4 ; 22 c` (VT220, Sixel, ANSI colors), as
-  foot does, instead of `alacritty_terminal`'s `CSI ? 6 c`.
+- **DA1** (`CSI c`): `CSI ? 62 ; 4 ; 22 c` (VT220, Sixel, ANSI colors),
+  instead of `alacritty_terminal`'s `CSI ? 6 c`. foot 1.28 also gives `28`
+  (rectangular editing) and `52` (OSC 52 clipboard), which raterm does not
+  handle.
 - **XTSMGRAPHICS** (`CSI ? Pi ; Pa ; Pv S`): 1024 color registers, and the
-  largest Sixel image is the text area.
+  largest Sixel image is the text area, as foot answers.
 - **kitty query** (`a=q`): answered `OK` for what is supported, an error
   otherwise (see [kitty](#kitty)), before the DA1 that programs send after it.
 - **Size in pixels**, which programs need to size an image to cells: the pty
@@ -146,7 +149,7 @@ each protocol do, without claiming to be one of them (`TERM` stays
 Tests: the decoders and the placements in the core's unit tests (scrolling,
 clearing, quota, alternate screen); `.in` captures of `img2sixel` and
 `kitten icat` recorded with `script` for the snapshots. Comparisons: kitty
-for its protocol; for Sixel, a terminal that supports it (foot), to install.
+for its protocol, foot (1.28) for Sixel.
 
 ## Dependencies
 
