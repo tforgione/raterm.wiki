@@ -3,42 +3,42 @@
 raterm draws its grid with Pango on GTK, and its rich blocks in web views
 (see [Spec-View](Spec-View)): the specification accepts that it
 will never match a GPU terminal. This page measures by how much, against
-Alacritty, and against two terminals that are not GPU-accelerated, GNOME
-Terminal and Terminator (both on VTE, GNOME's terminal widget), with the
-script `extra/bench/bench.py`.
+two GPU-accelerated terminals, Alacritty and kitty, and three that are not,
+GNOME Terminal and Terminator (both on VTE, GNOME's terminal widget) and
+foot, with the script `extra/bench/bench.py`.
 
 ## In short
 
-- **Throughput**: raterm takes 1.0 to 1.5 times GNOME Terminal's time to
-  display a large output, at 14 to 41 MiB/s against 14 to 47 MiB/s. The three other
-  terminals are close to the precision of the measure (a few frames), so the
-  ratios are lower bounds. Since the first measures, the fixes of the page,
-  M5, those of the core and the native grid (M6) made raterm 21 to 304 times faster (see
+- **Throughput**: raterm takes 1.0 to 1.6 times GNOME Terminal's time to
+  display a large output, at 13 to 39 MiB/s against 14 to 55 MiB/s. The others
+  display it in 0.07 to 0.29 s; each time is precise to a frame (17 ms),
+  so the ratios of the shortest ones are rough. Since the first measures, the fixes of the page,
+  M5, those of the core and the native grid (M6) made raterm 20 to 282 times faster (see
   [below](#since-the-first-measures)).
-- **Latency** from a program's output to the screen, at 60 Hz: 10 ms median
-  for raterm, 11 ms for GNOME Terminal, 11 ms for Terminator and 10 ms for
-  Alacritty; at most 21 ms for raterm, 21 ms for the others.
-- **Startup**: 131 ms to the first frame, against 197 ms for GNOME
-  Terminal, 300 ms for Terminator and 169 ms for Alacritty.
-- **Memory**: 67 MiB idle (PSS, in one process: WebKit only starts with
-  the first block), against 30 MiB for GNOME Terminal, 51 MiB for Terminator
-  and 150 MiB for Alacritty. With 20 small Markdown blocks in view,
-  368 MiB: their web views share one WebKit process.
+- **Latency** from a program's output to the screen, at 60 Hz: 9 ms median
+  for raterm, 10 ms for GNOME Terminal, 11 ms for Terminator, 10 ms for Alacritty, 10 ms for kitty and 10 ms for foot; at most 22 ms for raterm,
+  23 ms for the others.
+- **Startup**: 149 ms to the first frame, against 200 ms for GNOME Terminal, 302 ms for Terminator, 154 ms for Alacritty, 245 ms for kitty and 78 ms for foot.
+- **Memory**: 45 MiB idle (PSS, in one process: WebKit only starts with
+  the first block), against 28 MiB for GNOME Terminal, 50 MiB for Terminator, 77 MiB for Alacritty, 135 MiB for kitty and 10 MiB for foot. With 20 small Markdown blocks in view,
+  243 MiB: their web views share one WebKit process.
 - **Scrollback**: since M5, a full scrollback no longer slows raterm down, up
-  to 1,000,000 lines; it costs about 291 bytes per line of memory, where VTE
-  keeps its scrollback in files and stays flat.
+  to 1,000,000 lines; it costs about 290 bytes per line of memory, where VTE
+  keeps its scrollback in files and stays flat, and Alacritty, kitty and foot
+  take 2.1 to 5.4 KiB per line.
 
 ## Setup
 
 - AMD Ryzen 9 5900X, 62 GiB of RAM, NVIDIA RTX 5060 Ti, Arch Linux, Hyprland
   0.56.2, one 2560x1440 screen at 60 Hz.
-- raterm at commit `919ad21` (release build, GTK 3 and Pango, WebKitGTK
-  2.54.1 for the blocks), GNOME Terminal 3.60.0 and Terminator 2.1.6 on VTE 0.84.1, Alacritty 0.17.0.
-- All four with the same font (UbuntuMono Nerd Font, 11 pt), a scrollback of
+- raterm at commit `73b7fc7` (release build, GTK 3 and Pango, WebKitGTK
+  2.54.1 for the blocks), GNOME Terminal 3.60.0 and Terminator 2.1.6 on VTE
+  0.84.1, Alacritty 0.17.0, kitty 0.49.2, foot 1.28.0.
+- All six with the same font (UbuntuMono Nerd Font, 11 pt), a scrollback of
   10,000 lines (except for the scrollback measures), a black background and a
   1200x800 floating window, without menu bar (GNOME Terminal) or title bar
   (Terminator). The grids differ with each terminal's cells and margins:
-  raterm 170x49, gnome-terminal 169x49, terminator 169x49, alacritty 171x50.
+  raterm 170x49, gnome-terminal 169x49, terminator 169x49, alacritty 171x50, kitty 171x50, foot 171x50.
 - 5 runs of everything per terminal (2 for the scrollback), on a desktop in
   use: medians are given.
 
@@ -85,7 +85,9 @@ frame, without the time grim takes to start.
 Each terminal runs isolated, without touching the user's own: GNOME Terminal
 on a server of its own (`--app-id`) whose settings live in a GSettings
 keyfile instead of dconf, Terminator without D-Bus (`-u`) on its own config
-file, raterm and Alacritty on their own config files.
+file, raterm, Alacritty, kitty and foot on their own config files (kitty
+with a fixed window size: otherwise it takes back the last size it had,
+after Hyprland placed it).
 
 ## Results
 
@@ -95,8 +97,8 @@ The tables of these results are on [Performance tables](Performance-tables).
 
 ![throughput](https://git.tforgione.fr/tforgione/raterm/wiki/raw/bench/throughput.svg)
 
-raterm drains 4 MiB in 0.05 to 0.24 s, 1 to 3 times slower than the fastest of the
-others (the terminal state), and the screen catches up 0.04 to 0.06 s later. The
+raterm drains 4 MiB in 0.06 to 0.25 s, 2 to 4 times slower than the fastest of the
+others (the terminal state), and the screen catches up 0.03 to 0.06 s later. The
 CPU time is about 0.8 times the time to display.
 
 Tables: [Performance tables](Performance-tables#throughput).
@@ -126,17 +128,18 @@ Tables: [Performance tables](Performance-tables#startup-and-memory).
 
 raterm keeps its scrollback in memory in the core and only draws the rows on
 screen (see [Spec-Scrollback](Spec-Scrollback)): the latency and
-the output speed do not depend on its size, and a line costs about 291 bytes.
-Alacritty keeps its whole scrollback in memory too, at about 4.1 KiB per line;
-VTE writes it to temporary files, so the memory of GNOME Terminal and
-Terminator does not grow.
+the output speed do not depend on its size, and a line costs about 290 bytes.
+Alacritty, kitty and foot keep their whole scrollback in memory too, at about
+4.1, 5.4 and 2.1 KiB per line: kitty takes
+5.2 GiB for 1,000,000 lines, foot 2.0 GiB. VTE writes it to
+temporary files, so the memory of GNOME Terminal and Terminator does not grow.
 
 Tables: [Performance tables](Performance-tables#scrollback).
 
 ### Blocks
 
-With 20 small Markdown blocks in view, raterm takes 368 MiB; with 200, most of
-them in the scrollback, 368 MiB. The web views of the blocks share one
+With 20 small Markdown blocks in view, raterm takes 243 MiB; with 200, most of
+them in the scrollback, 244 MiB. The web views of the blocks share one
 WebKit process, and only the blocks in view have one: a block that leaves
 the view only keeps its HTML and its height. Before they shared it, each
 block in view started a process of its own, about 200 MiB each.
@@ -154,7 +157,7 @@ by the core, a window of it in the page), then work on the core (styles built
 only when attributes change, all the pending output in one batch, the page
 taking all the pending events at once), the native grid, which replaced the
 page with Pango drawing, and last a core that renders the screen only when
-it is drawn made raterm 21 to 304 times faster to display 4 MiB
+it is drawn made raterm 20 to 282 times faster to display 4 MiB
 (see [the table](Performance-tables#since-the-first-measures)).
 
 ## Running it
@@ -171,10 +174,10 @@ is skipped). The script needs `grim`, Hyprland and cargo (it builds
 cargo build --release
 BENCH_MIB=4 extra/bench/bench.py run --only startup,latency,throughput,blocks --runs 5 --out bench-results
 BENCH_MIB=4 extra/bench/bench.py run --only scrollback --runs 2 --out bench-results
-extra/bench/charts/build.sh bench-results ../raterm.wiki/bench   # tables and charts
-extra/bench/page.py bench-results ../raterm.wiki                 # these pages
+extra/bench/charts/build.sh bench-results .wiki/bench   # tables and charts
+extra/bench/page.py bench-results .wiki                 # these pages
 ```
 
-`--terminals raterm,gnome-terminal,terminator,alacritty` selects the
+`--terminals raterm,gnome-terminal,terminator,alacritty,kitty,foot` selects the
 terminals; results append to `bench-results/results.jsonl`, so a run on
 another screen (at 120 Hz for instance) adds to the same report.
