@@ -171,6 +171,11 @@ each protocol do, without claiming to be one of them (`TERM` stays
    a terminal it does not know by name (Oct 23, 2026).
 4. **M7d: placeholders.** Criterion: `kitten icat --unicode-placeholder`
    works, inside tmux too.
+   Forced to its `Kgp` driver (`TERM_PROGRAM=ghostty`, so that it takes
+   raterm for a terminal it knows), yazi 26.9 previews images in raterm
+   through placeholders (`a=T,U=1`, RGBA, a 24-bit id) and erases them with
+   `d=A` (Oct 23, 2026): raterm is ready for yazi to pick kitty's protocol
+   by name.
 
 Tests: the decoders and the marked cells in the core's unit tests (scrolling,
 clearing, quota, alternate screen); `.in` captures of `img2sixel` and
