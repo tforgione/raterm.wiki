@@ -63,6 +63,10 @@ each protocol do, without claiming to be one of them (`TERM` stays
 - **Writing in a cell** replaces it, mark included: only that cell of the
   image goes, as in foot. Programs erase an image by writing spaces over it,
   as yazi does.
+- **A cell shows one image**: placing an image over another replaces it in
+  the cells they share, where kitty stacks them (`kitten icat --place` over
+  an image shows the background around the new one). Programs that preview,
+  as yazi, never overlap their images.
 - **On the alternate screen**, the images placed there are dropped when the
   program leaves it, and those it no longer shows when another one comes.
 - **Quota**: images take at most 320 MiB of decoded pixels in all, as kitty
