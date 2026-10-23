@@ -94,7 +94,14 @@ each protocol do, without claiming to be one of them (`TERM` stays
   delete (`a=d`), query (`a=q`). Images by id (`i`) or number (`I`),
   placements by id (`p`), size in cells (`c`, `r`) or from the pixels, source
   rectangle (`x`, `y`, `w`, `h`), offset in the cell (`X`, `Y`), cursor left
-  in place or not (`C`), quiet replies (`q`).
+  in place or not (`C`), quiet replies (`q`). Placing marks cells as a
+  Sixel image does; the cursor then ends on the last row of the image, in
+  the column after it, scrolling the screen if needed, as kitty 0.49 does
+  (`c=4,r=3` at row 3, column 5 leaves it at row 5, column 9).
+- **Replies** go only to commands with an id (`i`) or a number (`I`, for
+  which raterm picks the id), as in kitty, `OK` or an error such as
+  `ENOENT` (no such image) or `ENODATA` (data shorter than `s × v`);
+  deleting is not answered, an unknown action is ignored.
 - **Formats**: RGB (`f=24`), RGBA (`f=32`), with `s` and `v` matching the
   data, and PNG (`f=100`).
 - **Transmission: direct only** (`t=d`, the data in the sequence). A file, a
