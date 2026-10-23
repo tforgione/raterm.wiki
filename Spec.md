@@ -102,8 +102,9 @@ M2 is the core of the value; if M1 takes too long, a degraded M1 is accepted
   Rust, about 3 MB of language definitions), `base64`, `serde`/`serde_json`,
   `clap` for `rat` and the options of `raterm`, `ureq` for `rat
   --allow-network` (an HTTP client in pure Rust, without any external
-  process), `toml` for the config. No other dependency without a
-  justification in the commit. The bench's probe (`extra/bench/probe`), a
+  process), `toml` for the config, `flate2` for the images kitty's
+  protocol sends through zlib ([Graphics](Spec-Graphics)). No other
+  dependency without a justification in the commit. The bench's probe (`extra/bench/probe`), a
   crate apart from the workspace, uses `wayland-client` and
   `wayland-protocols-wlr` to read when the compositor presents a frame.
 - Target: Linux only, X11 and Wayland through GTK3 and WebKitGTK. No code

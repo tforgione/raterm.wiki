@@ -121,9 +121,10 @@ each protocol do, without claiming to be one of them (`TERM` stays
   of copies and searches.
 - **Replies** are built only from numbers (`i`, `I`, `p`) and fixed error
   codes (`ENOENT`, `EINVAL`, `EBADF`…), never from what the program sent.
-- Compression (`o=z`) and animation (`a=f`, `a=a`, `a=c`) are not supported,
-  and answered as such. `kitten icat` sends PNG uncompressed (Oct 23, 2026);
-  `o=z` comes if a common program needs it, which would take a zlib decoder.
+- **Compression** (`o=z`, zlib) is taken, inflated to 64 MiB at most:
+  `kitten icat` sends its images in a terminal as RGB through zlib, and
+  shows nothing when it is refused (decided on Oct 23, 2026). Animation
+  (`a=f`, `a=a`, `a=c`) is not supported, and ignored.
 
 ## View
 
@@ -152,10 +153,11 @@ each protocol do, without claiming to be one of them (`TERM` stays
    XTSMGRAPHICS. Criterion: `img2sixel image.png` shows the image, which
    scrolls into the history; yazi previews images with its Sixel driver.
 3. **M7c: kitty.** Direct transmission, placements, deletion, the query.
-   Criterion: `kitten icat image.png` shows it, `ya env` shows `kgp: true`
-   and `sixel: true` with the driver `Kgp`.
-4. **M7d: placeholders.** Criterion: yazi previews images with `Kgp`, and
-   `kitten icat --unicode-placeholder` works inside tmux.
+   Criterion: `kitten icat image.png` shows it, and `ya env` shows
+   `kgp: true` and `sixel: true`. yazi 26.9 keeps its Sixel driver then, in
+   a terminal it does not know by name (Oct 23, 2026).
+4. **M7d: placeholders.** Criterion: `kitten icat --unicode-placeholder`
+   works, inside tmux too.
 
 Tests: the decoders and the marked cells in the core's unit tests (scrolling,
 clearing, quota, alternate screen); `.in` captures of `img2sixel` and
@@ -164,13 +166,15 @@ for its protocol, foot (1.28) for Sixel.
 
 ## Dependencies
 
-None: the Sixel and kitty decoders are raterm's, base64 is already there, and
-gdk-pixbuf comes with GTK.
+`flate2` for kitty's `o=z` (decided on Oct 23, 2026), already built into
+raterm by syntect, on `miniz_oxide` in pure Rust. The Sixel and kitty
+decoders are raterm's, base64 is already there, and gdk-pixbuf comes with
+GTK; it decodes PNG in a sandboxed process of glycin's (gdk-pixbuf 2.44).
 
 ## Out of scope
 
-- Transmission from files or shared memory (see above), compression and
-  animation for now.
+- Transmission from files or shared memory (see above), and animation for
+  now.
 - iTerm2's inline images (OSC 1337): could become `img` blocks later, being
   close to OSC 7117.
 - Images in the session export.
