@@ -13,6 +13,8 @@ feature beyond it is written here first. It spans several pages:
 - [View](Spec-View): the window, the grid drawn by GTK with Pango, rich
   blocks in WebKit web views, input, selection, search and appearance; until
   Oct 22, 2026, a web page drew everything.
+- [Graphics](Spec-Graphics): the Sixel and kitty graphics protocols, images
+  on the grid.
 
 ## Context and goal
 
@@ -40,8 +42,9 @@ What it must do:
   rendered with less care.
 
 What it must not do: replace a GPU terminal such as Alacritty or Ghostty on
-performance, nor implement the kitty or Sixel graphics protocols (see Out of
-scope).
+performance (see Out of scope). Until Oct 23, 2026, it must not implement
+the kitty or Sixel graphics protocols either; they now come with M7
+([Graphics](Spec-Graphics)), for the programs that draw images with them.
 
 ## Milestones
 
@@ -76,6 +79,9 @@ validation before the next one.
 7. **M6: native grid.** The text drawn by GTK with Pango, only rich blocks in
    WebKit: a prototype first (M6a), adopted only if its latency and memory
    met its criteria. Done on Oct 22, 2026 (see [View](Spec-View#history)).
+8. **M7: graphics protocols.** Sixel and kitty's, images placed on the grid
+   ([Graphics](Spec-Graphics)). Criterion: yazi previews images in raterm,
+   with its kitty driver, and with Sixel when it is the only one announced.
 
 M0 to M3 describe the first view, a web page in a `wry` web view (the DOM,
 the sandboxed iframe, `user.css`), which M6 replaced; they are kept as they
@@ -104,9 +110,9 @@ M2 is the core of the value; if M1 takes too long, a degraded M1 is accepted
   specific to macOS or Windows, no dead `cfg`.
 - Rich blocks run none of their own scripts; raterm's scripts in them never
   build markup from the content of the pty, and use no `eval`.
-- The core (`pty`, `term`, `rich`, `media`, `session`, `config`) is a library
-  testable without a window; `native` is the only module that knows the
-  window, GTK and WebKit. `cargo test` passes in headless CI.
+- The core (`pty`, `term`, `rich`, `graphics`, `media`, `session`,
+  `config`) is a library testable without a window; `native` is the only
+  module that knows the window, GTK and WebKit. `cargo test` passes in headless CI.
 - AGPL-3.0 license, Forgejo repository (git.tforgione.fr), README in English,
   code comments in English.
 - Atomic commits, messages in the imperative, without trailer (no
@@ -121,6 +127,8 @@ M2 is the core of the value; if M1 takes too long, a degraded M1 is accepted
   allows it, it is not built).
 - kitty and Sixel graphics protocols: a program that wants to show an image in
   `raterm` goes through OSC 7117. A Sixel → `img` bridge could come in v2.
+  Brought in by M7 on Oct 23, 2026, as images on the grid rather than
+  blocks ([Graphics](Spec-Graphics)).
 - Ligatures, GPU rendering, Alacritty's performance: drawing on the CPU with
   Cairo and Pango is accepted as a ceiling.
 - macOS and Windows.

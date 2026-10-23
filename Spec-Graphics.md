@@ -1,0 +1,162 @@
+# Spec: graphics protocols
+
+Part of the [specification](Spec). Milestone M7. Decided on Oct 23, 2026.
+
+Programs that draw images in the terminal (yazi, chafa, timg, mpv,
+img2sixel, gnuplot) speak the Sixel or the kitty graphics protocol, not
+OSC 7117. raterm speaks both, announces both, and lets each program pick:
+those that know both prefer kitty, those that only know Sixel use Sixel.
+OSC 7117 stays the way to insert rich blocks; these images are pixels on the
+grid, not blocks.
+
+## Why
+
+- **Sixel** (DEC VT340) is the most widely supported by terminals (xterm,
+  foot, WezTerm, Konsole, iTerm2, Windows Terminal), and some programs know
+  only it (img2sixel and libsixel, lsix, gnuplot).
+- **kitty's protocol** is newer and richer (true colors, transparency,
+  placements and deletion by id). Recent programs prefer it when it is
+  there: on Oct 23, 2026, `ya env` showed yazi 26.9 picking it in kitty
+  (`kgp: true`, driver `Kgp`), and kitty does not support Sixel.
+- In raterm, yazi found neither and fell back to ueberzugpp: no preview.
+
+## Announcing
+
+Programs probe the terminal; raterm answers as the terminals that support
+each protocol do, without claiming to be one of them (`TERM` stays
+`xterm-256color`, no `KITTY_WINDOW_ID`).
+
+- **DA1** (`CSI c`): `CSI ? 62 ; 4 ; 22 c` (VT220, Sixel, ANSI colors), as
+  foot does, instead of `alacritty_terminal`'s `CSI ? 6 c`.
+- **XTSMGRAPHICS** (`CSI ? Pi ; Pa ; Pv S`): 1024 color registers, and the
+  largest Sixel image is the text area.
+- **kitty query** (`a=q`): answered `OK` for what is supported, an error
+  otherwise (see [kitty](#kitty)), before the DA1 that programs send after it.
+- **Size in pixels**, which programs need to size an image to cells: the pty
+  gets the text area in pixels (`TIOCSWINSZ`'s `ws_xpixel`, `ws_ypixel`),
+  and the core answers `CSI 14 t` (text area) and `CSI 16 t` (cell). This is
+  missing today (`ya env` in raterm: `width: 0, height: 0`).
+
+## Model
+
+- The core's `graphics` module decodes images and keeps them, testable
+  without a window. The filter before the `Processor` takes the DCS of Sixel
+  and the APC of kitty out of the bytes, as it does for OSC 7117; `vte`
+  ignores APC anyway.
+- **An image** is its pixels (RGBA), or for PNG its bytes and its size, read
+  from the `IHDR` chunk: the core never decodes PNG, the view does.
+- **A placement** puts an image at a cell: the number of its row in the flow
+  ([Scrollback](Spec-Scrollback): row `y` of the screen is `next + y`) and a
+  column, over a number of columns and rows, with an offset in pixels inside
+  the first cell (kitty's `X`, `Y`). It covers the cells as they are, whatever
+  their text.
+- **On the main screen**, placements scroll with their rows into the history,
+  and are kept there, as rich blocks are. A resize does not move them: a
+  placement stays on its row, which may now wrap.
+- **On the alternate screen**, placements live with the screen, and are
+  dropped when the program leaves it.
+- **Clearing** (`CSI 2 J`, `CSI 3 J`, `ESC c`) drops the placements on screen.
+- **Quota**: images take at most 320 MiB of decoded pixels in all, as kitty
+  allows; past it, the images with the oldest placements are dropped, and
+  their cells show blank. An image that alone exceeds 64 MiB decoded, or
+  whose payload exceeds 64 MiB, is refused.
+
+## Sixel
+
+- `DCS P1 ; P2 ; P3 q … ST`: raster attributes (`"`), color registers (`#`,
+  RGB and HLS), repeat (`!`), carriage return (`$`), next band (`-`). P2 = 1
+  leaves unset pixels transparent; otherwise they take the background color.
+  Registers start from the VT340 palette, private to each image.
+- The image is placed at the cursor, covering the cells its size in pixels
+  spans at the current cell size. The cursor ends on the row below the
+  image, in the column where it started, scrolling the screen if the image
+  is taller than what is left, as xterm and foot do with Sixel scrolling.
+- **Text over an image**: output written over cells of a Sixel image (the
+  damage `alacritty_terminal` reports for a row, with its columns) drops the
+  image: programs erase an image by writing spaces over it, as yazi does.
+  foot cuts only the cells written over; dropping the whole image is simpler,
+  and can be refined if a program needs it.
+- A repeat count, or raster attributes, past the size of the text area are
+  clipped there: a program cannot make raterm allocate more.
+
+## kitty
+
+`ESC _ G <keys> ; <base64> ESC \`, in chunks (`m=1` until the last).
+
+- **Actions**: transmit (`a=t`), transmit and display (`a=T`), put (`a=p`),
+  delete (`a=d`), query (`a=q`). Images by id (`i`) or number (`I`),
+  placements by id (`p`), size in cells (`c`, `r`) or from the pixels, source
+  rectangle (`x`, `y`, `w`, `h`), offset in the cell (`X`, `Y`), cursor left
+  in place or not (`C`), quiet replies (`q`).
+- **Formats**: RGB (`f=24`), RGBA (`f=32`), with `s` and `v` matching the
+  data, and PNG (`f=100`).
+- **Transmission: direct only** (`t=d`, the data in the sequence). A file, a
+  temporary file or shared memory (`t=f`, `t=t`, `t=s`) is refused with an
+  error, and programs fall back to direct (decided on Oct 23, 2026): over
+  ssh, a remote program would otherwise make raterm read a local file. Some
+  programs may then show no image over ssh; this is accepted.
+- **Deletion**: all (`d=a`), by image (`d=i`, `d=n`), at the cursor (`d=c`),
+  the uppercase forms also freeing the image; others are answered as
+  unsupported.
+- **Layers**: a negative `z` draws under the text, otherwise over it.
+- **Unicode placeholders** (`U=1`, a virtual placement): the image shows
+  where the grid holds U+10EEEE, its id in the foreground color, its row and
+  column in the diacritics, as kitty specifies. The placeholders are text, so
+  the image follows everything text does, and they pass through tmux. yazi's
+  `Kgp` driver is believed to use them (to check in M7d). They are left out
+  of copies and searches.
+- **Replies** are built only from numbers (`i`, `I`, `p`) and fixed error
+  codes (`ENOENT`, `EINVAL`, `EBADF`…), never from what the program sent.
+- Compression (`o=z`) and animation (`a=f`, `a=a`, `a=c`) are not supported,
+  and answered as such. `kitten icat` sends PNG uncompressed (Oct 23, 2026);
+  `o=z` comes if a common program needs it, which would take a zlib decoder.
+
+## View
+
+- The view draws placements in view after the rows, over or under the text
+  per their layer, cropped to the text area: a Cairo surface per image, made
+  when it first shows and dropped with it. PNG goes through gdk-pixbuf, with
+  the loader forced to PNG (`gdk_pixbuf_loader_new_with_type`) so that the
+  bytes of a program never reach another loader.
+- A placement keeps its size in cells: the zoom scales it with the text.
+- Rows under an image are drawn again as their images change, as for text.
+
+## Security
+
+- The data comes from any program, over ssh too: every size is bounded
+  before allocating (see the quota), the Sixel decoder clips, a kitty image
+  whose data does not match `s × v` is refused.
+- raterm reads no file and no shared memory for a program (direct
+  transmission only), and still never accesses the network.
+- No image runs anything: pixels drawn by Cairo, no web view involved.
+
+## Milestone M7
+
+1. **M7a: sizes.** Pixels in `TIOCSWINSZ`, `CSI 14 t` and `CSI 16 t`.
+   Criterion: `ya env` in raterm gives the text area in pixels.
+2. **M7b: Sixel.** Decoder, placements, history, alternate screen, DA1 and
+   XTSMGRAPHICS. Criterion: `img2sixel image.png` shows the image, which
+   scrolls into the history; yazi previews images with its Sixel driver.
+3. **M7c: kitty.** Direct transmission, placements, deletion, the query.
+   Criterion: `kitten icat image.png` shows it, `ya env` shows `kgp: true`
+   and `sixel: true` with the driver `Kgp`.
+4. **M7d: placeholders.** Criterion: yazi previews images with `Kgp`, and
+   `kitten icat --unicode-placeholder` works inside tmux.
+
+Tests: the decoders and the placements in the core's unit tests (scrolling,
+clearing, quota, alternate screen); `.in` captures of `img2sixel` and
+`kitten icat` recorded with `script` for the snapshots. Comparisons: kitty
+for its protocol; for Sixel, a terminal that supports it (foot), to install.
+
+## Dependencies
+
+None: the Sixel and kitty decoders are raterm's, base64 is already there, and
+gdk-pixbuf comes with GTK.
+
+## Out of scope
+
+- Transmission from files or shared memory (see above), compression and
+  animation for now.
+- iTerm2's inline images (OSC 1337): could become `img` blocks later, being
+  close to OSC 7117.
+- Images in the session export.

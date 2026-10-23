@@ -29,6 +29,9 @@ Components on the Rust side:
 - `rich`: a filter placed before the ANSI parser, which detects and extracts
   the proprietary OSC sequence (see [Rich output](Spec-Rich-output)) and
   produces rich blocks.
+- `graphics`: the images of the Sixel and kitty protocols, taken out of the
+  bytes by the same filter, decoded and placed on the grid (see
+  [Graphics](Spec-Graphics)).
 - `media`: the local HTTP server that streams the files of `video` (and
   `audio`) blocks to their web views (see [Rich output](Spec-Rich-output)).
 - `session`: a shell in its pty wired to the terminal state; a thread reads
