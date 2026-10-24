@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://git.tforgione.fr/tforgione/raterm/wiki/raw/raterm.png" alt="raterm" width="160">
+  <img src="raterm.png" alt="raterm" width="160">
 </p>
 
 # raterm

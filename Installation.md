@@ -25,7 +25,7 @@ GStreamer good and libav plugins under their local names.
 ## Building
 
 ```sh
-git clone https://git.tforgione.fr/tforgione/raterm
+git clone https://github.com/tforgione/raterm
 cd raterm
 cargo install --path crates/raterm
 cargo install --path crates/rat

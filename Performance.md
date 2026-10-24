@@ -106,7 +106,7 @@ The tables of these results are on [Performance tables](Performance-tables).
 
 ### Throughput
 
-![throughput](https://git.tforgione.fr/tforgione/raterm/wiki/raw/bench/throughput.svg)
+![throughput](bench/throughput.svg)
 
 raterm drains 4 MiB in 0.05 to 0.21 s, 1 to 3 times slower than the fastest of the
 others (the terminal state), and the screen catches up 0.03 to 0.04 s later. The
@@ -116,7 +116,7 @@ Tables: [Performance tables](Performance-tables#throughput).
 
 ### vtebench
 
-![vtebench](https://git.tforgione.fr/tforgione/raterm/wiki/raw/bench/vtebench.svg)
+![vtebench](bench/vtebench.svg)
 
 These are the drain times of the throughput measures, on vtebench's
 workloads. The `scrolling` ones but `scrolling_fullscreen` write `y` lines,
@@ -133,7 +133,7 @@ Tables: [Performance tables](Performance-tables#vtebench).
 
 ### Latency
 
-![latency](https://git.tforgione.fr/tforgione/raterm/wiki/raw/bench/latency.svg)
+![latency](bench/latency.svg)
 
 Whatever the terminal, the output waits for the compositor's next frame, so
 the samples spread over about one frame (17 ms at 60 Hz). raterm hands its
@@ -144,15 +144,15 @@ Tables: [Performance tables](Performance-tables#latency).
 
 ### Startup and memory
 
-![startup](https://git.tforgione.fr/tforgione/raterm/wiki/raw/bench/startup.svg)
+![startup](bench/startup.svg)
 
-![memory](https://git.tforgione.fr/tforgione/raterm/wiki/raw/bench/memory.svg)
+![memory](bench/memory.svg)
 
 Tables: [Performance tables](Performance-tables#startup-and-memory).
 
 ### Scrollback
 
-![scrollback](https://git.tforgione.fr/tforgione/raterm/wiki/raw/bench/scrollback.svg)
+![scrollback](bench/scrollback.svg)
 
 raterm keeps its scrollback in memory in the core and only draws the rows on
 screen (see [Spec-Scrollback](Spec-Scrollback)): the latency and
