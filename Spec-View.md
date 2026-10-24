@@ -67,9 +67,14 @@ it changed.
   entry. With `[blocks] padding`, a Markdown block is only as wide as its
   text or its widest table, plus the padding, centered (see [Rich
   output](Spec-Rich-output)).
-- **Opaque**: WebKit repaints only what changes (a selection) over what was
-  there, so a translucent or transparent web view lost the rest of the
-  block, or built up its background.
+- **Transparent**: a web view shows the view under it, the background of
+  the grid as drawn (an image, a translucent window), unless `[blocks]
+  background` gives blocks an opaque color. They were opaque from Oct 22,
+  2026: WebKit repaints only what changes (a selection) over what was
+  there, and a transparent web view lost the rest of the block or built up
+  its background. Since the native grid draws the background under the
+  blocks, it no longer does (checked on Oct 24, 2026: a selection repainted
+  over and over, a translucent window, a block scrolling over an image).
 - **Image viewer**: a click on an image or SVG block shows it full window,
   in a web view of its own, until Escape or a click.
 
@@ -147,8 +152,8 @@ it changed.
 - **Opacity**: `[window] opacity` (from 0 to 1, 1 by default) makes the
   default background of the grid translucent, as in alacritty; cells with a
   background color of their own stay opaque, so that full-screen programs
-  stay readable, and so do blocks (see above). The compositor may blur what
-  is behind (decided on Oct 22, 2026).
+  stay readable, and so do blocks with `[blocks] background` (see above).
+  The compositor may blur what is behind (decided on Oct 22, 2026).
 - **Background image**: `[background] image` is drawn under the grid,
   fitted to the window (`fit`: `cover` by default, `contain` or `tile`),
   with `colors.background` over it at the opacity `tint` (0.7 by default)

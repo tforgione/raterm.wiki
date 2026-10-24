@@ -37,9 +37,10 @@ Semantics:
 - The text of `md` and `html` blocks uses the font `[blocks] font_family` at
   `[blocks] font_size` points (`sans-serif`, 12 by default), and follows the
   zoom; their code uses the terminal's font.
-- Blocks have the terminal's background, or `[blocks] background`
-  (`#rrggbb`) to set them apart from the text; they stay opaque even when
-  the window is translucent (decided on Oct 22, 2026).
+- Blocks are transparent: the terminal's background shows through them, as
+  under the text (decided on Oct 24, 2026, after opaque ones from Oct 22).
+  `[blocks] background` (`#rrggbb`) sets them apart from the text with an
+  opaque color, even when the window is translucent.
 - With `[blocks] padding` (in columns), an `md` block is only as wide as its
   column of text, or its widest table, plus that padding on each side,
   centered: on its sides, the terminal's background shows (an image, or the

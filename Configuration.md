@@ -22,7 +22,7 @@ not go unnoticed.
 | `cursor.style` | string | `"block"` | `block`, `bar` or `underline` |
 | `cursor.blink` | bool | `false` | |
 | `window.decorations` | bool | `true` | window title bar and borders |
-| `window.opacity` | number | `1` | opacity of the default background of the grid, from `0` to `1`; cells with a background color and blocks stay opaque |
+| `window.opacity` | number | `1` | opacity of the default background of the grid, from `0` to `1`; cells with a background color, and blocks with `blocks.background`, stay opaque |
 | `background.image` | path | unset | image under the grid: absolute, `~/…`, or relative to the configuration's directory; PNG or JPEG |
 | `background.fit` | string | `"cover"` | `cover` (fills the window, cropped), `contain` (whole, on `colors.background`) or `tile` |
 | `background.tint` | number | `0.7` | opacity of `colors.background` over the image, from `0` (the image as is) to `1` (hidden) |
@@ -30,7 +30,7 @@ not go unnoticed.
 | `blocks.font_family` | string | `"sans-serif"` | font of the text of Markdown and HTML blocks; their code uses `font.family` |
 | `blocks.font_size` | number | `12` | its size, in points; zooming applies to blocks created afterwards |
 | `blocks.padding` | integer | unset | columns around the text of Markdown blocks: set, a block is only as wide as its text (or widest table) plus this on each side, centered; unset, the whole width |
-| `blocks.background` | color | `colors.background` | background of blocks, as `"#rrggbb"`; always opaque |
+| `blocks.background` | color | unset | opaque background of blocks, as `"#rrggbb"`; unset, blocks are transparent and the terminal's background shows |
 | `markdown.max_width` | integer | `120` | width of the centered column of text of Markdown blocks, in columns; `0` for the whole width |
 | `colors` | table | | the palette, see below |
 | `keys` | table | | shortcuts, see below |
