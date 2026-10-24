@@ -31,6 +31,7 @@ not go unnoticed.
 | `blocks.font_size` | number | `12` | its size, in points; zooming applies to blocks created afterwards |
 | `blocks.padding` | integer | unset | columns around the text of Markdown blocks: set, a block is only as wide as its text (or widest table) plus this on each side, centered; unset, the whole width |
 | `blocks.background` | color | unset | opaque background of blocks, as `"#rrggbb"`; unset, blocks are transparent and the terminal's background shows |
+| `blocks.renderer` | string | `"auto"` | how WebKit renders blocks: `"fallback"` is lighter (about 200 MiB less with blocks in view) but transparent blocks smear as other blocks come into view; `"dmabuf"` does not smear; `"auto"` takes the fallback where blocks can be opaque without it showing (no `background.image`, `window.opacity` of `1`, or `blocks.background` set), `"dmabuf"` otherwise |
 | `markdown.max_width` | integer | `120` | width of the centered column of text of Markdown blocks, in columns; `0` for the whole width |
 | `colors` | table | | the palette, see below |
 | `keys` | table | | shortcuts, see below |

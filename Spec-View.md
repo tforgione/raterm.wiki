@@ -88,10 +88,18 @@ it changed.
   fallback (measured on Oct 24, 2026, a long Markdown block): a block takes
   about 97 ms to show instead of 60, the first of a window 330 ms instead of
   205, as the renderer starts in the web process, and raterm takes 442 MiB
-  with a block in view instead of 380. Maybe later (considered on Oct 24,
-  2026): with `[blocks] background`, blocks are opaque and do not need the
-  DMA-BUF renderer, so raterm could choose the fallback, cheaper, when that
-  is set (don't pay for what you don't use).
+  with a block in view instead of 380; the bench measured more on Oct 25,
+  2026: 473 MiB with 20 blocks in view instead of 266.
+- **Choosing the renderer** (decided on Oct 25, 2026, don't pay for what
+  you don't use): `[blocks] renderer` is `dmabuf` (the DMA-BUF renderer in
+  shared memory, above), `fallback` (WebKit's fallback renderer: cheaper,
+  but transparent blocks build up), or `auto`, the default: the fallback
+  when blocks are opaque anyway (`[blocks] background`) or when nothing
+  would show through them (no `[background] image`, `[window] opacity` of
+  1), blocks being then opaque in the terminal's background color, which
+  looks the same; `dmabuf` otherwise. The environment wins over the
+  configuration: with `WEBKIT_DISABLE_DMABUF_RENDERER` or
+  `WEBKIT_DMABUF_RENDERER_FORCE_SHM` set, raterm sets neither.
 - **Image viewer**: a click on an image or SVG block shows it full window,
   in a web view of its own, until Escape or a click.
 
