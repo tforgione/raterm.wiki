@@ -28,9 +28,13 @@ display):
 | `config` | `config.toml` |
 
 The binary adds `native`, the only module that knows about the window: a
-`tao` window holding a GTK drawing area for the grid and, over it, the web
-views of the blocks (`webkit2gtk`). It draws the screen and the scrollback,
-and handles selection, search, links, the mouse and the keys itself.
+`tao` window where the grid is drawn and, over it, the web views of the
+blocks. It draws the screen and the scrollback, and handles selection,
+search, links, the mouse and the keys itself. What it decides is written
+once (`flow`, `paint`, `blocks`, `keys`); what draws is a backend:
+`native/gtk` on Linux (a GTK drawing area, Pango, `webkit2gtk`), and
+`native/macos` on macOS (AppKit, Core Text, `WKWebView`), in progress (see
+[Spec-macOS](Spec-macOS)).
 
 After each batch of output, the core tells the view whether the screen or
 the scrollback changed, and the new title and modes (application cursor,

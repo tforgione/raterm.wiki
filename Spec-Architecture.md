@@ -37,9 +37,10 @@ Components on the Rust side:
 - `session`: a shell in its pty wired to the terminal state; a thread reads
   the pty, another feeds all that is pending (up to 64 KiB) to the terminal
   as one batch: a flood renders the screen once per batch, not per read.
-- `native`: the view, a `tao` window holding a GTK drawing area where the
-  grid and the scrollback are drawn with Pango, and the web views of the rich
-  blocks over it (see [View](Spec-View)).
+- `native`: the view, a `tao` window where the grid and the scrollback are
+  drawn, and the web views of the rich blocks over it (see [View](Spec-View)):
+  what it decides is shared, what draws is a backend, GTK and Pango on
+  Linux, AppKit and Core Text on macOS ([macOS](Spec-macOS)).
 - Command line, compatible with alacritty: `-T`/`--title` (initial window
   title, which a title reset goes back to) and `-e`/`--command` (program and
   arguments run instead of the shell; takes all the arguments that follow).

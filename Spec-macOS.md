@@ -28,33 +28,43 @@ macOS's own toolkits; the Linux view does not change.
   with the platform's conventions where they differ (shortcuts, no primary
   selection); nothing is added for macOS only.
 
-## The traits
+## The shared view and its traits
 
-The view talks to its backend through these, in `native/platform.rs`:
+`native` holds what both views share, each backend what talks to its
+toolkit:
 
-- **`Canvas`**: what the drawing of the grid needs. Measure a cell and the
-  baseline of a font, shape and draw a run of text with its styles (colors,
-  bold, italic, underline, strikeout), draw a glyph alone at a cell, fill a
-  rectangle, draw an image (a kept row, an image of the graphics protocols,
-  the background), and the lines and blocks of box drawing (`boxes.rs`
-  draws them with a path API both platforms have).
-- **`BlockView`**: a web view for a block. Load a document, place and size
-  it, show and hide it, run one of raterm's scripts, receive the document's
-  title (the channel of `h:` and `f:`), clear its selection, and tell when a
-  link is clicked. Blocks keep their security as it is
+- **`flow`**: the `Flow`, what the view decides: the rows and blocks in view
+  and where blocks go (`layout`), scrolling, the position under the
+  pointer, mouse reporting, links, the steps of the search and the actions
+  of shortcuts. A backend holds a `Flow`, gives it its input and does what
+  it returns.
+- **`paint`**: the drawing of the grid. `Flow::plan_row` decides each row as
+  a list of steps (fills, a text shaped as one with its spans of styles,
+  glyphs of fallback fonts alone, box drawing, the cursor, slices of
+  images), which a backend paints with its **`Canvas`** trait: fill and
+  stroke rectangles, shape a text, draw a glyph on the baseline, paint a
+  box drawing shape (`boxes`), an image. `Flow::draw_frame` draws the
+  whole view anew; the Linux view keeps the image of each row instead.
+- **`blocks`**: their documents, styles and raterm's scripts (measure,
+  search, clear the selection), and what their titles tell (`told`). A
+  backend's web view is a **`BlockView`**: load a document, place it, run a
+  script, copy its selection. Blocks keep their security as it is
   ([Rich output](Spec-Rich-output)): the block's own scripts never run, the
   CSP of the document is the same, and only a click opens a link.
-- **`Clipboard`**: copy and paste text; the primary selection, where there
-  is one (Linux), and nothing on macOS.
-- **`System`**: open a link (`xdg-open` on Linux, `open` on macOS, http,
-  https and mailto only), start a new window, and read the working directory
-  of the shell, for the new window (`/proc/PID/cwd` on Linux,
-  `proc_pidinfo` on macOS).
+- **`system`**: the **`Clipboard`** trait (the primary selection only where
+  there is one, Linux), and opening a link (`xdg-open` on Linux, `open` on
+  macOS, http, https and mailto only) or a new window. The working directory
+  of the shell, for the new window, is the core's (`pty`: `/proc/PID/cwd`
+  on Linux, `proc_pidinfo` on macOS).
+- **`keys`**: keys and modifiers of the view's own (`Key`, `Mods`), which
+  each backend translates from its toolkit's events (GDK's on Linux, tao's
+  on macOS); shortcuts and the sequences keys and the mouse send.
+- **`events`**: the events of `tao`'s loop, which both backends run, and the
+  thread that feeds the terminal.
+- `select`, `search`, `theme`, `runs`: the selection, the matches of the
+  search, the colors, the cells of runs.
 
-Input comes to the view as events of its own (a key with its modifiers and
-text, a mouse button, motion, the wheel), which each backend translates from
-its toolkit's: GDK's on Linux, AppKit's through `tao` on macOS. The input
-method (dead keys, composition) stays in the backend.
+The input method (dead keys, composition) stays in the backend.
 
 ## macOS specifics
 
@@ -100,8 +110,15 @@ of navigation), `libc` (`proc_pidinfo`). Linux only: `gtk` and
   untouched.
 - Linux keeps all its checks (`cargo test`, clippy, fmt, the snapshots and
   the bench). The macOS backend is checked from Linux with
-  `cargo check --target aarch64-apple-darwin`; it is only tried for real on
-  a Mac, by hand.
+  `cargo clippy -p raterm --target aarch64-apple-darwin -- -D warnings`
+  (after `rustup target add aarch64-apple-darwin`); it is only tried for
+  real on a Mac, by hand.
+- What is left for a Mac is every `todo!("macOS: …")`, each saying what to
+  do and with which API: the font and the `Canvas` (`macos/draw.rs`), the
+  web views of blocks (`macos/blocks.rs`), the search field and the
+  clipboard (`macos/mod.rs`), and the working directory (`pty.rs`). The
+  rest of `macos/mod.rs` (tao's events, keys, mouse, selection, timers) is
+  written, but untried.
 - Criterion of M8: on a Mac, the same day of work as M1 (cargo, git, vim,
   htop, less, ssh) and `rat` on a Markdown file with a wide table, an image
   and a video.

@@ -5,6 +5,8 @@ cargo test                      # no window needed
 cargo clippy -- -D warnings
 cargo fmt --check
 cargo run -p raterm
+# the macOS view, checked from Linux (rustup target add aarch64-apple-darwin)
+cargo clippy -p raterm --target aarch64-apple-darwin -- -D warnings
 ```
 
 The workspace has two crates: `crates/raterm` (the terminal: a library with the
@@ -58,7 +60,8 @@ dependencies stay out of raterm's.
 - Rich blocks run no script of theirs; raterm's own scripts in them (height,
   search highlights) never build markup from the terminal's content.
 - The core must stay testable without a window: only `native` knows about
-  the window, GTK and WebKit.
+  the window, and only its backends (`native/gtk`, `native/macos`) know GTK,
+  AppKit and WebKit.
 - Dependencies are limited to the ones listed in the [specification](Spec);
   any other needs a justification.
-- Linux only, no platform-specific code for other systems.
+- Linux and macOS ([Spec-macOS](Spec-macOS)); no code for other systems.
