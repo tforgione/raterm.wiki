@@ -13,9 +13,11 @@ Arch Linux.
   adds H.264 and AAC, the codecs of most MP4 and M4A files.
 - **Rust**, a recent stable toolchain (edition 2024), to build it.
 
-On Arch Linux:
-
 ```sh
+# On Ubuntu
+sudo apt install build-essential pkg-config libwebkit2gtk-4.1-dev gstreamer1.0-plugins-good gstreamer1.0-libav
+
+# On Arch Linux
 sudo pacman -S webkit2gtk-4.1 gst-plugins-good gst-libav
 ```
 
