@@ -79,27 +79,60 @@ it changed.
   into view) repainted the others, their text thicker each time. The
   DMA-BUF renderer with shared-memory buffers does not (found on Oct 24,
   2026).
-- **Rendering**: raterm sets `WEBKIT_DMABUF_RENDERER_FORCE_SHM=1` unless
-  `WEBKIT_DISABLE_DMABUF_RENDERER` or it is set: WebKit renders with its
-  DMA-BUF renderer, but hands its frames over in shared memory. Its GPU
-  buffers make GTK fail with `Error 71 (Protocol error)` on Wayland with
-  Nvidia drivers, and the fallback renderer that avoided them until Oct 24,
-  2026 built up transparent blocks (see above). It costs more than the
-  fallback (measured on Oct 24, 2026, a long Markdown block): a block takes
-  about 97 ms to show instead of 60, the first of a window 330 ms instead of
-  205, as the renderer starts in the web process, and raterm takes 442 MiB
-  with a block in view instead of 380; the bench measured more on Oct 25,
-  2026: 473 MiB with 20 blocks in view instead of 266.
+- **Rendering**: WebKitGTK has two renderers that work here. Its DMA-BUF
+  renderer with GPU buffers makes GTK fail with `Error 71 (Protocol error)`
+  on Wayland with Nvidia drivers, so it is never used as is.
+  - **The fallback** (`WEBKIT_DISABLE_DMABUF_RENDERER=1`), raterm's until
+    Oct 24, 2026: rendering on the CPU, cheap, but since WebKitGTK 2.54 it
+    paints transparent pages over what they were at every repaint (see
+    Transparent above): a web view made in the shared web process (a block
+    coming into view, the image viewer), the window's focus going and
+    coming back, a selection in a block (the old one stays drawn under the
+    new)… Opaque blocks are not affected.
+  - **DMA-BUF with shared-memory buffers**
+    (`WEBKIT_DMABUF_RENDERER_FORCE_SHM=1`), raterm's only renderer from Oct
+    24 to 25, 2026: no build-up, no crash, but it costs. Measured on Oct 24,
+    2026 with a long Markdown block: a block takes about 97 ms to show
+    instead of 60, the first of a window 330 ms instead of 205, as the
+    renderer starts in the web process, and raterm takes 442 MiB instead of
+    380. The bench, on Oct 25, 2026: 464 to 486 MiB of PSS with 20 or 200
+    blocks in view instead of 266 (RSS 1170 instead of 805), whatever the
+    number of blocks: a cost of the web process, not of each block.
+    Transparent blocks themselves cost nothing (the same 266 MiB before and
+    after them), and neither did sharing the view between backends.
 - **Choosing the renderer** (decided on Oct 25, 2026, don't pay for what
-  you don't use): `[blocks] renderer` is `dmabuf` (the DMA-BUF renderer in
-  shared memory, above), `fallback` (WebKit's fallback renderer: cheaper,
-  but transparent blocks build up), or `auto`, the default: the fallback
-  when blocks are opaque anyway (`[blocks] background`) or when nothing
-  would show through them (no `[background] image`, `[window] opacity` of
-  1), blocks being then opaque in the terminal's background color, which
-  looks the same; `dmabuf` otherwise. The environment wins over the
-  configuration: with `WEBKIT_DISABLE_DMABUF_RENDERER` or
-  `WEBKIT_DMABUF_RENDERER_FORCE_SHM` set, raterm sets neither.
+  you don't use): `[blocks] renderer` is `dmabuf`, `fallback` (transparent
+  blocks then build up), or `auto`, the default: the fallback when blocks
+  are opaque anyway (`[blocks] background`) or when nothing would show
+  through them (no `[background] image`, `[window] opacity` of 1), blocks
+  being then opaque in the terminal's background color, which looks the
+  same (3/255 at most from transparent ones, rounding); `dmabuf` otherwise.
+  The environment wins over the configuration: with
+  `WEBKIT_DISABLE_DMABUF_RENDERER` or `WEBKIT_DMABUF_RENDERER_FORCE_SHM`
+  set, raterm sets neither.
+- **Tried against the build-up** (Oct 25, 2026), with the fallback:
+  - Repainting a block does not clear it: neither `queue_draw`, the opacity
+    of the document switched (the trick of search), hiding the web view and
+    showing it again, nor its background color switched (worse).
+  - Making a web view a pixel taller (or wider) for a frame, then giving it
+    its size back, does: WebKit paints it again in new buffers. Within the
+    same frame it does nothing, GTK never allocating the size, nor when a
+    layout gives the size back before GTK does (the height of a new block
+    comes right after its load); kept taller by the layouts for 50 ms once
+    a new web view has loaded, it cleared the build-up of five blocks coming
+    under a first one in every capture (every 33 ms). But every repaint
+    builds up, the focus and a selection as much as a new web view, and a
+    selection in progress repaints at each motion: chasing them all was not
+    worth it, and the fallback is kept for opaque blocks.
+  - Mesa's GL instead of Nvidia's in the web process
+    (`__EGL_VENDOR_LIBRARY_FILENAMES`), in case the DMA-BUF renderer's cost
+    was the Nvidia driver: Mesa has no driver for that card, only llvmpipe
+    on the CPU, and fails on GBM, which the DMA-BUF renderer needs.
+  - Not done: going back to WebKitGTK 2.52 (from the Arch Linux Archive),
+    a partial downgrade against newer libraries; and reporting the
+    build-up to WebKitGTK, the way out if it is fixed there (it reproduces
+    without a mouse: related web views made by a timer, a block compared
+    to the pixel).
 - **Image viewer**: a click on an image or SVG block shows it full window,
   in a web view of its own, until Escape or a click.
 

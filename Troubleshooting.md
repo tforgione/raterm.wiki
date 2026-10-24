@@ -15,8 +15,9 @@ already set: make sure neither is set to `0` in your environment.
 ## Rich blocks look bolder each time (text that smears)
 
 With WebKit's fallback renderer, WebKitGTK 2.54 and later paint transparent
-blocks over themselves: their text gets thicker when the image viewer opens
-or another block comes into view. raterm only uses it for transparent blocks
+blocks over themselves: their text gets thicker when the image viewer opens,
+another block comes into view or the window gets the focus back, and a
+selection in a block stays drawn. raterm only uses it for transparent blocks
 with `[blocks] renderer = "fallback"`, or with
 `WEBKIT_DISABLE_DMABUF_RENDERER=1` in your environment: remove either, set
 `renderer = "dmabuf"`, or give blocks an opaque color with
