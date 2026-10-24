@@ -11,7 +11,9 @@ Arch Linux.
   through GStreamer, and the base plugins alone only read Ogg (Theora, Vorbis,
   Opus). `good` adds MP4 and WebM (and VP8/VP9), WAV, FLAC and MP3, `libav`
   adds H.264 and AAC, the codecs of most MP4 and M4A files.
-- **Rust**, a recent stable toolchain (edition 2024), to build it.
+- **Rust** 1.89 or later, to build it. Install it with
+  [rustup](https://rustup.rs): the packaged Rust of some distributions, like
+  Ubuntu 24.04, is too old.
 
 ```sh
 # On Ubuntu
