@@ -3,7 +3,8 @@
 Part of the [specification](Spec).
 
 The view is the `native` module of the binary, the only one that knows the
-window, GTK and WebKit. The terminal's text is drawn by GTK with Pango; only
+window, GTK and WebKit. This page describes it on Linux; macOS has a native
+backend of its own behind the same traits ([macOS](Spec-macOS)). The terminal's text is drawn by GTK with Pango; only
 rich blocks go through WebKit, as web views placed in the flow. Until M6
 (Oct 22, 2026), a web page drew everything: see [History](#history) for why
 it changed.

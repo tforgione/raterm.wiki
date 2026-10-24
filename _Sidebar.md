@@ -14,3 +14,4 @@
   - [Scrollback](Spec-Scrollback)
   - [View](Spec-View)
   - [Graphics](Spec-Graphics)
+  - [macOS](Spec-macOS)

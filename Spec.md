@@ -15,6 +15,8 @@ feature beyond it is written here first. It spans several pages:
   Oct 22, 2026, a web page drew everything.
 - [Graphics](Spec-Graphics): the Sixel and kitty graphics protocols, images
   on the grid.
+- [macOS](Spec-macOS): the native macOS view, and the traits the view is
+  written against on both platforms.
 
 ## Context and goal
 
@@ -82,6 +84,10 @@ validation before the next one.
 8. **M7: graphics protocols.** Sixel and kitty's, images placed on the grid
    ([Graphics](Spec-Graphics)). Criterion: yazi previews images in raterm,
    with its kitty driver, and with Sixel when it is the only one announced.
+9. **M8: macOS.** A native macOS view (AppKit, Core Text, `WKWebView`)
+   behind the traits the Linux view moves to ([macOS](Spec-macOS)).
+   Criterion: on a Mac, the day of work of M1, and `rat` on a wide table,
+   an image and a video.
 
 M0 to M3 describe the first view, a web page in a `wry` web view (the DOM,
 the sandboxed iframe, `user.css`), which M6 replaced; they are kept as they
@@ -104,16 +110,21 @@ M2 is the core of the value; if M1 takes too long, a degraded M1 is accepted
   --allow-network` (an HTTP client in pure Rust, without any external
   process), `toml` for the config, `flate2` for the images kitty's
   protocol sends through zlib ([Graphics](Spec-Graphics)). No other
-  dependency without a justification in the commit. The bench's probe (`extra/bench/probe`), a
+  dependency without a justification in the commit. On macOS, in place of
+  `gtk` and `webkit2gtk`: the `objc2` crates of Apple's frameworks, `block2`
+  and `libc` ([macOS](Spec-macOS#dependencies)). The bench's probe (`extra/bench/probe`), a
   crate apart from the workspace, uses `wayland-client` and
   `wayland-protocols-wlr` to read when the compositor presents a frame.
-- Target: Linux only, X11 and Wayland through GTK3 and WebKitGTK. No code
-  specific to macOS or Windows, no dead `cfg`.
+- Targets: Linux, X11 and Wayland through GTK3 and WebKitGTK, and macOS
+  through AppKit, Core Text and WebKit ([macOS](Spec-macOS)). What differs
+  lives in the backend of each, behind `cfg(target_os)`; no code for
+  Windows, no dead `cfg`.
 - Rich blocks run none of their own scripts; raterm's scripts in them never
   build markup from the content of the pty, and use no `eval`.
 - The core (`pty`, `term`, `rich`, `graphics`, `media`, `session`,
   `config`) is a library testable without a window; `native` is the only
-  module that knows the window, GTK and WebKit. `cargo test` passes in headless CI.
+  module that knows the window, and only its backends know GTK, AppKit and
+  WebKit. `cargo test` passes in headless CI.
 - GPL-3.0-or-later license, GitHub repository (tforgione/raterm), README in English,
   code comments in English.
 - Atomic commits, messages in the imperative, without trailer (no
@@ -132,7 +143,7 @@ M2 is the core of the value; if M1 takes too long, a degraded M1 is accepted
   blocks ([Graphics](Spec-Graphics)).
 - Ligatures, GPU rendering, Alacritty's performance: drawing on the CPU with
   Cairo and Pango is accepted as a ceiling.
-- macOS and Windows.
+- Windows.
 - Running JavaScript in rich blocks, interactive widgets sending events back
   to the program: v1 is read-only, a security decision as much as a scope one.
 - Predefined themes beyond the default dark one: `[colors]` is enough.
