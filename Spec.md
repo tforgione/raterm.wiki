@@ -114,7 +114,7 @@ M2 is the core of the value; if M1 takes too long, a degraded M1 is accepted
 - The core (`pty`, `term`, `rich`, `graphics`, `media`, `session`,
   `config`) is a library testable without a window; `native` is the only
   module that knows the window, GTK and WebKit. `cargo test` passes in headless CI.
-- AGPL-3.0 license, Forgejo repository (git.tforgione.fr), README in English,
+- GPL-3.0-or-later license, GitHub repository (tforgione/raterm), README in English,
   code comments in English.
 - Atomic commits, messages in the imperative, without trailer (no
   Co-Authored-By, no mention of generation).
