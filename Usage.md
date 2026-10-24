@@ -47,9 +47,12 @@ On the alternate screen (vim, htop, less), there is no scrollback:
 ## Selection and copy
 
 Drag to select, double click a word, triple click a line, across lines and
-rich blocks, over the whole scrollback. Selected text is shown inverted (see
-`selection` in [Configuration](Configuration#colors)). Selecting puts the text
-in the primary selection too.
+rich blocks, over the whole scrollback. Hold `Ctrl` while dragging to select
+a block (a rectangle of columns), copied as one line per row; add `Shift` to
+select a block in a program that uses the mouse, such as a panel of
+lazydocker. Selected text is shown inverted (see `selection` in
+[Configuration](Configuration#colors)). Selecting puts the text in the
+primary selection too.
 
 When a selection spans rich blocks, copying puts their text in place of the
 blocks: the Markdown source for Markdown blocks, the rendered text for HTML
@@ -67,8 +70,8 @@ of Markdown and HTML blocks.
 ## Links
 
 URLs written in the output (`http://` and `https://`) and OSC 8 hyperlinks are
-underlined when hovered, and open with `Ctrl+click` (a plain click is left to
-selecting text). Links inside rich blocks open with a plain click. Links open
+underlined when hovered, and open with `Ctrl+click`, on release, unless you
+dragged to select a block (a plain click is left to selecting text). Links inside rich blocks open with a plain click. Links open
 in your desktop's default handler (`xdg-open`), never inside raterm, and only
 `http`, `https` and `mailto` links open at all.
 

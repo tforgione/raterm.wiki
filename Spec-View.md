@@ -93,9 +93,13 @@ it changed.
 - **Selection** is raterm's own, over positions in the flow (an entry and an
   offset, or a cell of the screen): by cell, word (double click) or line
   (triple click), drawn by the view, copied to the clipboard and set as the
-  primary selection. A selection spanning a block copies the block's text.
-  Inside a block, the web view selects, in the same colors; one selection at
-  a time, a new one clears the others. Later, and the best for the user
+  primary selection. Ctrl+drag selects a block, as in alacritty, foot and
+  VTE: the same columns of each row of the view between the two cells, both
+  included, copied as a line per row without its trailing blanks; with
+  Shift too over a program that has the mouse (a panel of a TUI). A
+  selection spanning a block copies the block's text. Inside a block, the
+  web view selects, in the same colors; one selection at a time, a new one
+  clears the others. Later, and the best for the user
   (decided on Oct 21, 2026): one selection across text and blocks, raterm
   driving the selection inside a block with a script of its own
   (`caretRangeFromPoint`) as the pointer moves, and reading the selected
@@ -114,7 +118,9 @@ it changed.
   not its line, so the script also switches the opacity of the document to
   repaint it all.
 - **Links**: runs with a link (OSC 8, or a URL found in the text) open on
-  Ctrl+click through `xdg-open`, http, https and mailto only.
+  Ctrl+click through `xdg-open`, http, https and mailto only: on release
+  without a drag, as Ctrl+drag selects a block; on press over a program that
+  has the mouse, where there is no selection to tell apart.
 
 ## Appearance
 

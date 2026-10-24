@@ -72,8 +72,10 @@ continue from the match.
 
 A selection goes from a cell of an entry, or of a row of the screen, to
 another, over the whole flow: blocks in it copy as their text (the Markdown
-source of `md` blocks, the text of `html` blocks). Text selected inside a
-block is WebKit's own selection, one at a time with the terminal's.
+source of `md` blocks, the text of `html` blocks). A block selection
+(Ctrl+drag) takes the same columns of each row of the view, a soft-wrapped
+entry as the rows it takes in the view. Text selected inside a block is
+WebKit's own selection, one at a time with the terminal's.
 
 ## Tests and measures
 
