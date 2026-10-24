@@ -69,6 +69,15 @@ each protocol do, without claiming to be one of them (`TERM` stays
   as yazi, never overlap their images.
 - **On the alternate screen**, the images placed there are dropped when the
   program leaves it, and those it no longer shows when another one comes.
+- **kitty's placements on the alternate screen** are kept apart from the
+  cells, at their row and column of the screen, and drawn over the rows they
+  cover (decided on Oct 24, 2026): text written over them does not erase
+  them, as in kitty 0.49, where full-screen programs count on it. ratune
+  sends its cover, then redraws the text of its frame over it: its cover
+  vanished on a resize. `CSI 2 J`, `CSI 3 J`, `ESC c`, leaving the alternate
+  screen, kitty's deletions and the quota drop them, as kitty does for the
+  first two. On the main screen, they mark cells as Sixel images do, to
+  scroll into the history with their rows.
 - **Quota**: images take at most 320 MiB of decoded pixels in all, as kitty
   allows; past it, the oldest images are dropped, and their cells show
   blank. An image that alone exceeds 64 MiB decoded, or whose payload
@@ -99,7 +108,8 @@ each protocol do, without claiming to be one of them (`TERM` stays
   placements by id (`p`), size in cells (`c`, `r`) or from the pixels, source
   rectangle (`x`, `y`, `w`, `h`), offset in the cell (`X`, `Y`), cursor left
   in place or not (`C`), quiet replies (`q`). Placing marks cells as a
-  Sixel image does; the cursor then ends on the last row of the image, in
+  Sixel image does, except on the alternate screen (see [Model](#model)); the
+  cursor then ends on the last row of the image, in
   the column after it, scrolling the screen if needed, as kitty 0.49 does
   (`c=4,r=3` at row 3, column 5 leaves it at row 5, column 9).
 - **Replies** go only to commands with an id (`i`) or a number (`I`, for
