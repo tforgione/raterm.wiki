@@ -9,19 +9,23 @@ foot, with the script `extra/bench/bench.py`.
 
 ## In short
 
-- **Throughput**: raterm takes 1.0 to 1.6 times GNOME Terminal's time to
-  display a large output, at 13 to 39 MiB/s against 14 to 55 MiB/s. The others
-  display it in 0.07 to 0.29 s; each time is precise to a frame (17 ms),
+- **Throughput**: raterm takes 0.8 to 1.2 times GNOME Terminal's time to
+  display a large output, at 16 to 55 MiB/s against 12 to 45 MiB/s. The others
+  display it in 0.06 to 0.31 s; each time is precise to a frame (17 ms),
   so the ratios of the shortest ones are rough. Since the first measures, the fixes of the page,
-  M5, those of the core and the native grid (M6) made raterm 20 to 282 times faster (see
+  M5, those of the core and the native grid (M6) made raterm 28 to 340 times faster (see
   [below](#since-the-first-measures)).
-- **Latency** from a program's output to the screen, at 60 Hz: 9 ms median
-  for raterm, 10 ms for GNOME Terminal, 11 ms for Terminator, 10 ms for Alacritty, 10 ms for kitty and 10 ms for foot; at most 22 ms for raterm,
-  23 ms for the others.
-- **Startup**: 149 ms to the first frame, against 200 ms for GNOME Terminal, 302 ms for Terminator, 154 ms for Alacritty, 245 ms for kitty and 78 ms for foot.
-- **Memory**: 45 MiB idle (PSS, in one process: WebKit only starts with
-  the first block), against 28 MiB for GNOME Terminal, 50 MiB for Terminator, 77 MiB for Alacritty, 135 MiB for kitty and 10 MiB for foot. With 20 small Markdown blocks in view,
-  243 MiB: their web views share one WebKit process.
+- **vtebench**, Alacritty's benchmark of the speed at which a terminal reads
+  its pty: raterm takes 0.9 to 1.9 times Alacritty's time, and up to
+  6 times the fastest's: VTE reads the benchmarks that rewrite the grid
+  in a few milliseconds, counted whole by vtebench.
+- **Latency** from a program's output to the screen, at 60 Hz: 10 ms median
+  for raterm, 10 ms for GNOME Terminal, 11 ms for Terminator, 10 ms for Alacritty, 10 ms for kitty and 10 ms for foot; at most 25 ms for raterm,
+  27 ms for the others.
+- **Startup**: 150 ms to the first frame, against 201 ms for GNOME Terminal, 305 ms for Terminator, 159 ms for Alacritty, 260 ms for kitty and 76 ms for foot.
+- **Memory**: 46 MiB idle (PSS, in one process: WebKit only starts with
+  the first block), against 25 MiB for GNOME Terminal, 48 MiB for Terminator, 79 MiB for Alacritty, 136 MiB for kitty and 8 MiB for foot. With 20 small Markdown blocks in view,
+  245 MiB: their web views share one WebKit process.
 - **Scrollback**: since M5, a full scrollback no longer slows raterm down, up
   to 1,000,000 lines; it costs about 290 bytes per line of memory, where VTE
   keeps its scrollback in files and stays flat, and Alacritty, kitty and foot
@@ -31,7 +35,7 @@ foot, with the script `extra/bench/bench.py`.
 
 - AMD Ryzen 9 5900X, 62 GiB of RAM, NVIDIA RTX 5060 Ti, Arch Linux, Hyprland
   0.56.2, one 2560x1440 screen at 60 Hz.
-- raterm at commit `73b7fc7` (release build, GTK 3 and Pango, WebKitGTK
+- raterm at commit `3ffb71a` (release build, GTK 3 and Pango, WebKitGTK
   2.54.1 for the blocks), GNOME Terminal 3.60.0 and Terminator 2.1.6 on VTE
   0.84.1, Alacritty 0.17.0, kitty 0.49.2, foot 1.28.0.
 - All six with the same font (UbuntuMono Nerd Font, 11 pt), a scrollback of
@@ -39,7 +43,7 @@ foot, with the script `extra/bench/bench.py`.
   1200x800 floating window, without menu bar (GNOME Terminal) or title bar
   (Terminator). The grids differ with each terminal's cells and margins:
   raterm 170x49, gnome-terminal 169x49, terminator 169x49, alacritty 171x50, kitty 171x50, foot 171x50.
-- 5 runs of everything per terminal (2 for the scrollback), on a desktop in
+- 5 runs of everything per terminal (2 for the scrollback, 3 for vtebench), on a desktop in
   use: medians are given.
 
 ## Method
@@ -60,6 +64,13 @@ frame, without the time grim takes to start.
   up. The workloads are plain text, numbered short lines (`seq`), text with
   256 colors, truecolor text with backgrounds, CJK with emoji, and random
   cursor moves without scrolling (like a full-screen program).
+- **vtebench** ([alacritty/vtebench](https://github.com/alacritty/vtebench),
+  commit `ead8003`): the program runs it in the window, at most 5 seconds per
+  benchmark rather than 10. Each sample is the time to write the output of a
+  benchmark, repeated to at least 1 MiB, to the pty; vtebench times it from
+  the inside, so it measures how fast the terminal reads, not when it draws.
+  The median of the samples is given, in whole milliseconds as vtebench
+  counts them.
 - **Latency**: the program paints a small block in another color when it is
   told to; the time is from the order to the presentation of the frame
   showing the block, with a random pause between samples to spread them over
@@ -97,11 +108,28 @@ The tables of these results are on [Performance tables](Performance-tables).
 
 ![throughput](https://git.tforgione.fr/tforgione/raterm/wiki/raw/bench/throughput.svg)
 
-raterm drains 4 MiB in 0.06 to 0.25 s, 2 to 4 times slower than the fastest of the
-others (the terminal state), and the screen catches up 0.03 to 0.06 s later. The
+raterm drains 4 MiB in 0.05 to 0.21 s, 1 to 3 times slower than the fastest of the
+others (the terminal state), and the screen catches up 0.03 to 0.04 s later. The
 CPU time is about 0.8 times the time to display.
 
 Tables: [Performance tables](Performance-tables#throughput).
+
+### vtebench
+
+![vtebench](https://git.tforgione.fr/tforgione/raterm/wiki/raw/bench/vtebench.svg)
+
+These are the drain times of the throughput measures, on vtebench's
+workloads. The `scrolling` ones but `scrolling_fullscreen` write `y` lines,
+in the whole screen or in a scroll region: all terminals take
+122 to 184 ms, where a pty read by no terminal takes about 135 ms
+for 1 MiB of them (half a million lines): the pty is the bottleneck, VTE
+adds a little. The others rewrite the
+grid without scrolling (`*_cells`, `cursor_motion`, `unicode`), or scroll
+full lines (`scrolling_fullscreen`): there VTE is the fastest, raterm
+about as fast as Alacritty and foot, and kitty the slowest. Their times
+are a few milliseconds, which vtebench counts whole: their ratios are rough.
+
+Tables: [Performance tables](Performance-tables#vtebench).
 
 ### Latency
 
@@ -138,7 +166,7 @@ Tables: [Performance tables](Performance-tables#scrollback).
 
 ### Blocks
 
-With 20 small Markdown blocks in view, raterm takes 243 MiB; with 200, most of
+With 20 small Markdown blocks in view, raterm takes 245 MiB; with 200, most of
 them in the scrollback, 244 MiB. The web views of the blocks share one
 WebKit process, and only the blocks in view have one: a block that leaves
 the view only keeps its HTML and its height. Before they shared it, each
@@ -157,7 +185,7 @@ by the core, a window of it in the page), then work on the core (styles built
 only when attributes change, all the pending output in one batch, the page
 taking all the pending events at once), the native grid, which replaced the
 page with Pango drawing, and last a core that renders the screen only when
-it is drawn made raterm 20 to 282 times faster to display 4 MiB
+it is drawn made raterm 28 to 340 times faster to display 4 MiB
 (see [the table](Performance-tables#since-the-first-measures)).
 
 ## Running it
@@ -166,7 +194,8 @@ The windows open floating at the top left of the current workspace and do not
 take the focus; the screen must stay on that workspace until the end, and
 must not lock, as a hidden window cannot be read back (its run times out and
 is skipped). The script needs `grim`, Hyprland and cargo (it builds
-`extra/bench/probe`), and only ever closes the windows it opened.
+`extra/bench/probe`, and vtebench in `~/.cache/raterm-bench`), and only ever
+closes the windows it opened.
 `extra/bench/trace.py` splits raterm's latency into the stages of a redraw
 (see [Development](Development)).
 
@@ -174,6 +203,7 @@ is skipped). The script needs `grim`, Hyprland and cargo (it builds
 cargo build --release
 BENCH_MIB=4 extra/bench/bench.py run --only startup,latency,throughput,blocks --runs 5 --out bench-results
 BENCH_MIB=4 extra/bench/bench.py run --only scrollback --runs 2 --out bench-results
+extra/bench/bench.py run --only vtebench --runs 3 --out bench-results
 extra/bench/charts/build.sh bench-results .wiki/bench   # tables and charts
 extra/bench/page.py bench-results .wiki                 # these pages
 ```
