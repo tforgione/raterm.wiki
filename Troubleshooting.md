@@ -5,10 +5,19 @@ another terminal to see them.
 
 ## The window does not open (Wayland, Nvidia)
 
-WebKitGTK's DMA-BUF renderer crashes with `Error 71 (Protocol error)` on
-Wayland with Nvidia drivers. raterm disables it by itself
-(`WEBKIT_DISABLE_DMABUF_RENDERER=1`) unless the variable is already set: make
-sure it is not set to `0` in your environment.
+The GPU buffers of WebKitGTK's DMA-BUF renderer crash with `Error 71
+(Protocol error)` on Wayland with Nvidia drivers. raterm makes it use
+shared-memory buffers by itself (`WEBKIT_DMABUF_RENDERER_FORCE_SHM=1`) unless
+that variable or `WEBKIT_DISABLE_DMABUF_RENDERER` is already set: make sure
+neither is set to `0` in your environment.
+
+## Rich blocks look bolder each time (text that smears)
+
+With `WEBKIT_DISABLE_DMABUF_RENDERER=1` in your environment, WebKitGTK 2.54
+and later paint transparent blocks over themselves: their text gets thicker
+when the image viewer opens or another block comes into view. Unset it, so
+that raterm uses the DMA-BUF renderer with shared-memory buffers, or give
+blocks an opaque color with `[blocks] background`.
 
 ## The configuration is ignored
 

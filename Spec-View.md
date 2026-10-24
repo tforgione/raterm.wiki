@@ -70,11 +70,27 @@ it changed.
 - **Transparent**: a web view shows the view under it, the background of
   the grid as drawn (an image, a translucent window), unless `[blocks]
   background` gives blocks an opaque color. They were opaque from Oct 22,
-  2026: WebKit repaints only what changes (a selection) over what was
-  there, and a transparent web view lost the rest of the block or built up
-  its background. Since the native grid draws the background under the
-  blocks, it no longer does (checked on Oct 24, 2026: a selection repainted
-  over and over, a translucent window, a block scrolling over an image).
+  2026: a transparent web view lost the rest of the block or built up its
+  background. The cause was WebKitGTK's fallback renderer, which raterm
+  chose with `WEBKIT_DISABLE_DMABUF_RENDERER=1` (see Rendering below): since
+  WebKitGTK 2.54 it paints transparent pages over what they were, and a web
+  view made in the shared web process (the image viewer, a block coming
+  into view) repainted the others, their text thicker each time. The
+  DMA-BUF renderer with shared-memory buffers does not (found on Oct 24,
+  2026).
+- **Rendering**: raterm sets `WEBKIT_DMABUF_RENDERER_FORCE_SHM=1` unless
+  `WEBKIT_DISABLE_DMABUF_RENDERER` or it is set: WebKit renders with its
+  DMA-BUF renderer, but hands its frames over in shared memory. Its GPU
+  buffers make GTK fail with `Error 71 (Protocol error)` on Wayland with
+  Nvidia drivers, and the fallback renderer that avoided them until Oct 24,
+  2026 built up transparent blocks (see above). It costs more than the
+  fallback (measured on Oct 24, 2026, a long Markdown block): a block takes
+  about 97 ms to show instead of 60, the first of a window 330 ms instead of
+  205, as the renderer starts in the web process, and raterm takes 442 MiB
+  with a block in view instead of 380. Maybe later (considered on Oct 24,
+  2026): with `[blocks] background`, blocks are opaque and do not need the
+  DMA-BUF renderer, so raterm could choose the fallback, cheaper, when that
+  is set (don't pay for what you don't use).
 - **Image viewer**: a click on an image or SVG block shows it full window,
   in a web view of its own, until Escape or a click.
 
@@ -182,8 +198,8 @@ the [performance](Performance) setup:
   When updates came close together (under about 100 ms apart, like fast
   typing), WebKitGTK stayed synchronized on frames and added two frames: a
   third of the samples took 3 to 4 frames, against 1 to 2 for GNOME Terminal.
-  Neither DMA-BUF rendering (it crashes on Nvidia under Wayland) nor the
-  other rendering modes of WebKitGTK changed it.
+  Neither DMA-BUF rendering (with GPU buffers, it crashes on Nvidia under
+  Wayland) nor the other rendering modes of WebKitGTK changed it.
 - **Memory.** Idle, raterm took 310 MiB of PSS in three processes, nearly
   all of it WebKit's, against 28 MiB for GNOME Terminal.
 - **Throughput** was no longer the issue: 1.1 to 2.5 times slower than GNOME
@@ -200,7 +216,7 @@ Set aside:
   faster than raterm on the CPU.
 - **WebKit rendering offscreen (WPE, frames exported as DMA-BUF) composited
   into the grid.** The cleanest compositing, but WPE has no Rust bindings, and
-  DMA-BUF crashes on the Nvidia setup this project runs on.
+  DMA-BUF GPU buffers crash on the Nvidia setup this project runs on.
 - **Static blocks as snapshots** (`webkit_web_view_get_snapshot`), drawn as
   images, with a live web view only for videos, audio and selection in a
   block: fewer widgets to move, possibly later, if moving web views proves

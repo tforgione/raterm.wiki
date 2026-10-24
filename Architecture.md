@@ -83,6 +83,10 @@ must never reach the network.
 
 ## Platform workarounds
 
-- On Wayland with Nvidia drivers, WebKitGTK's DMA-BUF renderer crashes with
-  `Error 71 (Protocol error)`: raterm sets `WEBKIT_DISABLE_DMABUF_RENDERER=1`
-  unless it is already set.
+- On Wayland with Nvidia drivers, the GPU buffers of WebKitGTK's DMA-BUF
+  renderer make GTK fail with `Error 71 (Protocol error)`, and since
+  WebKitGTK 2.54 its fallback renderer (`WEBKIT_DISABLE_DMABUF_RENDERER=1`)
+  builds up transparent blocks: raterm sets
+  `WEBKIT_DMABUF_RENDERER_FORCE_SHM=1`, the DMA-BUF renderer with
+  shared-memory buffers, unless that variable or
+  `WEBKIT_DISABLE_DMABUF_RENDERER` is already set.
