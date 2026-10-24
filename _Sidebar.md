@@ -9,3 +9,8 @@
 - [Troubleshooting](Troubleshooting)
 - [Development](Development)
 - [Specification](Spec)
+  - [Architecture](Spec-Architecture)
+  - [Rich output](Spec-Rich-output)
+  - [Scrollback](Spec-Scrollback)
+  - [View](Spec-View)
+  - [Graphics](Spec-Graphics)
