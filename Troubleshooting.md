@@ -69,4 +69,5 @@ never sent over ssh.
 ## A fix does not show up
 
 Open windows keep running the binary they started with: reinstall
-(`cargo install --path crates/raterm`) and open a new window.
+(`cargo install raterm`, or `cargo install --path crates/raterm` from a clone)
+and open a new window.

@@ -26,7 +26,15 @@ sudo pacman -S webkit2gtk-4.1 gst-plugins-good gst-libav
 On other distributions, install the WebKitGTK 4.1 development files and the
 GStreamer good and libav plugins under their local names.
 
-## Building
+## Installing
+
+From crates.io (`raterm-rat` installs the `rat` command):
+
+```sh
+cargo install raterm raterm-rat
+```
+
+Or the latest version, from a clone:
 
 ```sh
 git clone https://github.com/tforgione/raterm
@@ -41,10 +49,12 @@ from your shell's).
 
 ## Desktop entry and icon
 
-`extra/raterm.desktop` declares raterm as a terminal emulator for application
-launchers, with the icon `extra/raterm.png`:
+`extra/raterm.desktop`, in the repository, declares raterm as a terminal
+emulator for application launchers, with the icon `extra/raterm.png`:
 
 ```sh
+git clone https://github.com/tforgione/raterm
+cd raterm
 cp extra/raterm.desktop ~/.local/share/applications/
 cp extra/raterm.png ~/.local/share/icons/hicolor/256x256/apps/
 ```
@@ -54,5 +64,6 @@ The window class is `raterm`, which window managers can match in their rules
 
 ## Updating
 
-Reinstall with the same `cargo install` commands. Open windows keep running the
+Reinstall with the same `cargo install` commands (from crates.io, a new version
+only installs once published). Open windows keep running the
 binary they started with: a fix only applies to windows opened afterwards.
