@@ -42,7 +42,12 @@ terminal down: an unbounded one has to live in the core.
 - A block with an `id` replaces its entry, which keeps its number; when the
   block with that id has been dropped, the new one is a new entry.
 
-Clearing the scrollback (`ESC [ 3 J`) is not handled.
+Clearing the scrollback (`ESC [ 3 J`, which `clear` sends) drops every
+entry, lines and blocks, and the images only they showed; entry numbers go
+on. It is done once the output that sent it is read, since erasing the
+screen (`ESC [ 2 J`) pushes the screen to the scrollback and `clear` sends
+the two in either order: the screen first with ncurses 6 (Linux), the
+scrollback first on macOS.
 
 ## Scrolling
 
