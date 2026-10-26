@@ -113,12 +113,10 @@ of navigation), `libc` (`proc_pidinfo`). Linux only: `gtk` and
   `cargo clippy -p raterm --target aarch64-apple-darwin -- -D warnings`
   (after `rustup target add aarch64-apple-darwin`); it is only tried for
   real on a Mac, by hand.
-- What is left for a Mac is every `todo!("macOS: …")`, each saying what to
-  do and with which API: the font and the `Canvas` (`macos/draw.rs`), the
-  web views of blocks (`macos/blocks.rs`), the search field and the
-  clipboard (`macos/mod.rs`), and the working directory (`pty.rs`). The
-  rest of `macos/mod.rs` (tao's events, keys, mouse, selection, timers) is
-  written, but untried.
+- The macOS backend is written and runs: the grid, blocks, search field,
+  clipboard and working directory, and a minimal menu (Cmd+Q, Cmd+W, Cmd+H,
+  Cmd+M), which tao does not make. Not done yet: the background image
+  (ImageIO).
 - Criterion of M8: on a Mac, the same day of work as M1 (cargo, git, vim,
   htop, less, ssh) and `rat` on a Markdown file with a wide table, an image
   and a video.
