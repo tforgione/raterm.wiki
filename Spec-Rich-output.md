@@ -71,6 +71,11 @@ run from the API. An SVG is shown as an `<img>`, which never runs scripts.
 `<a href>` links open on a click only, through `xdg-open` by the Rust core
 (http, https and mailto only); every other navigation is refused, among
 them those a document starts on its own (`<meta http-equiv="refresh">`).
+Only the document itself loads (`about:blank`, loaded from a string, and
+its anchors): a
+`data:` page would not carry the block's policy, and could load remote
+images. WebKit refuses top-level `data:` pages too, but the block does not
+rely on it.
 The web views of blocks share one web process, apart from raterm's
 (decided on Oct 22, 2026): one process per block in view took about
 200 MiB each. Blocks are then not isolated from each other by process,
