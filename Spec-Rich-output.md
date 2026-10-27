@@ -69,7 +69,11 @@ allows inline styles, `data:` images and the media server. raterm's own
 scripts in it (measuring its height, highlighting the matches of a search)
 run from the API. An SVG is shown as an `<img>`, which never runs scripts.
 `<a href>` links open on a click only, through `xdg-open` by the Rust core
-(http, https and mailto only); every other navigation is refused, among
+(http, https and mailto only, and only printable ASCII without spaces,
+double quotes, backticks nor backslashes: a valid URL encodes them, and the handler, such as
+`explorer.exe` in WSL, may hand the URL on through command lines whose
+quoting rules differ; the same goes for Ctrl+click on the grid, whose OSC 8
+targets come from the program as they are); every other navigation is refused, among
 them those a document starts on its own (`<meta http-equiv="refresh">`).
 Only the document itself loads (`about:blank`, loaded from a string, and
 its anchors): a

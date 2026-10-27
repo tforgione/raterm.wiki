@@ -181,7 +181,9 @@ it changed.
   not its line, so the script also switches the opacity of the document to
   repaint it all.
 - **Links**: runs with a link (OSC 8, or a URL found in the text) open on
-  Ctrl+click through `xdg-open`, http, https and mailto only: on release
+  Ctrl+click through `xdg-open`, http, https and mailto only, filtered as
+  in [Rich output](Spec-Rich-output) (printable ASCII, no spaces, double quotes, backticks
+  nor backslashes): on release
   without a drag, as Ctrl+drag selects a block; on press over a program that
   has the mouse, where there is no selection to tell apart.
 
