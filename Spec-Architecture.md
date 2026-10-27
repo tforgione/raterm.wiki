@@ -22,7 +22,12 @@ draws from the core's state and sends back the user's input.
 Components on the Rust side:
 
 - `pty`: spawns the shell through `portable-pty`, reads in a dedicated thread,
-  writes the input, propagates resizes (`TIOCSWINSZ`).
+  writes the input, propagates resizes (`TIOCSWINSZ`). The window closes
+  when the shell exits, as in alacritty, foot and VTE, not once nothing
+  holds the pty: a process that outlives the shell and keeps the terminal
+  as its stderr (`wl-copy`, which serves the clipboard) would keep the window
+  open, frozen. Such processes keep running, their writes to the terminal
+  fail; nothing but the shell is killed.
 - `term`: state of the classic terminal through `alacritty_terminal` (grid,
   modes, alternate screen, cursor, attributes), and the scrollback (see
   [Scrollback](Spec-Scrollback)). No ANSI parser is rewritten.
