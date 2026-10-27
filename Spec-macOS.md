@@ -26,7 +26,7 @@ macOS's own toolkits; the Linux view does not change.
   on macOS, chosen with `cfg(target_os)`.
 - **Same behavior first.** The macOS view does what the Linux view does,
   with the platform's conventions where they differ (shortcuts, no primary
-  selection); nothing is added for macOS only.
+  selection, the app menu); nothing else is added for macOS only.
 
 ## The shared view and its traits
 

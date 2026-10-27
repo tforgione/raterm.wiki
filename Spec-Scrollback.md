@@ -44,10 +44,12 @@ terminal down: an unbounded one has to live in the core.
 
 Clearing the scrollback (`ESC [ 3 J`, which `clear` sends) drops every
 entry, lines and blocks, and the images only they showed; entry numbers go
-on. It is done once the output that sent it is read, since erasing the
-screen (`ESC [ 2 J`) pushes the screen to the scrollback and `clear` sends
-the two in either order: the screen first with ncurses 6 (Linux), the
-scrollback first on macOS.
+on. Erasing the screen (`ESC [ 2 J`) pushes the screen to the scrollback,
+and `clear` sends the two in either order: the screen first with ncurses 6
+(Linux), the scrollback first on macOS (`ESC [ 3 J ESC [ H ESC [ 2 J`). So
+the scrollback is dropped right after `ESC [ 3 J`, or after the
+`ESC [ H ESC [ 2 J` that follows it; output after it in the same read
+stays (`clear && make`).
 
 ## Scrolling
 
