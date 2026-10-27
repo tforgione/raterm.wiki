@@ -23,7 +23,7 @@ not go unnoticed.
 | `cursor.blink` | bool | `false` | |
 | `window.decorations` | bool | `true` | window title bar and borders |
 | `window.opacity` | number | `1` | opacity of the default background of the grid, from `0` to `1`; cells with a background color, and blocks with `blocks.background`, stay opaque |
-| `background.image` | path | unset | image under the grid: absolute, `~/…`, or relative to the configuration's directory; PNG or JPEG |
+| `background.image` | path | unset | image under the grid: absolute, `~/…`, or relative to the configuration's directory; PNG or JPEG; not drawn on macOS yet |
 | `background.fit` | string | `"cover"` | `cover` (fills the window, cropped), `contain` (whole, on `colors.background`) or `tile` |
 | `background.tint` | number | `0.7` | opacity of `colors.background` over the image, from `0` (the image as is) to `1` (hidden) |
 | `images.max_height` | integer | unset | maximum height of image, SVG and video blocks, in lines |

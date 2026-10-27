@@ -28,6 +28,11 @@ raterm --title "$UUID" -e sh -c "TERMINAL_UUID=$UUID exec $SHELL"
 | `Ctrl+=` (or `Ctrl++`), `Ctrl+-`, `Ctrl+0` | zoom in, out, reset |
 | `Shift+PageUp`, `Shift+PageDown` | scroll by a page |
 
+On macOS, the shortcuts use Cmd, as other applications do: `Cmd+C`, `Cmd+V`,
+`Cmd+F`, `Cmd+=` (or `Cmd++`), `Cmd+-`, `Cmd+0`, `Cmd+N` (new window), and
+`Cmd+Q`, `Cmd+W`, `Cmd+H`, `Cmd+M` from the menu; Ctrl goes to the program.
+There is no primary selection.
+
 All of them can be changed or removed, and others added: see
 [Configuration](Configuration#shortcuts).
 

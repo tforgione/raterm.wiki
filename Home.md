@@ -4,8 +4,9 @@
 
 # raterm
 
-raterm is a terminal emulator for Linux, written in Rust, that draws its text
-with GTK and shows rich blocks with WebKit. It behaves like a regular terminal (colors, scrollback, vim, htop, ssh),
+raterm is a terminal emulator for Linux and macOS, written in Rust, that draws
+its text natively (GTK on Linux, Core Text on macOS) and shows rich blocks with
+WebKit. It behaves like a regular terminal (colors, scrollback, vim, htop, ssh),
 and programs can also insert rich blocks at the cursor: rendered Markdown,
 HTML, SVG, images, videos and audio. Its companion tool `rat`, a pun on `cat`, shows a
 file as a rich block.

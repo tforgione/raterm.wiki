@@ -1,9 +1,11 @@
 # Installation
 
-raterm runs on Linux only, on X11 and Wayland. It is developed and tested on
-Arch Linux.
+raterm runs on Linux, on X11 and Wayland, and on macOS. It is developed and
+tested on Arch Linux; the macOS view is tried by hand on a Mac.
 
 ## Dependencies
+
+On Linux:
 
 - **WebKitGTK 4.1**, the web engine raterm shows rich blocks with (it brings
   GTK 3, which draws the text).
@@ -25,6 +27,11 @@ sudo pacman -S webkit2gtk-4.1 gst-plugins-good gst-libav
 
 On other distributions, install the WebKitGTK 4.1 development files and the
 GStreamer good and libav plugins under their local names.
+
+On macOS, the system's WebKit plays videos and audio itself: Rust (1.89 or
+later, from [rustup](https://rustup.rs)) and the Xcode command line tools
+(`xcode-select --install`) are enough. The background image
+(`[background] image`) is not drawn on macOS yet.
 
 ## Installing
 
@@ -49,7 +56,7 @@ from your shell's).
 
 ## Desktop entry and icon
 
-`extra/raterm.desktop`, in the repository, declares raterm as a terminal
+On Linux, `extra/raterm.desktop`, in the repository, declares raterm as a terminal
 emulator for application launchers, with the icon `extra/raterm.png`:
 
 ```sh
