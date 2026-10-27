@@ -1,7 +1,8 @@
 # Installation
 
-raterm runs on Linux, on X11 and Wayland, and on macOS. It is developed and
-tested on Arch Linux; the macOS view is tried by hand on a Mac.
+raterm runs on Linux, on X11 and Wayland, and on macOS; on Windows, in WSL.
+It is developed and tested on Arch Linux; the macOS view is tried by hand on
+a Mac.
 
 ## Dependencies
 
@@ -32,6 +33,16 @@ On macOS, the system's WebKit plays videos and audio itself: Rust (1.89 or
 later, from [rustup](https://rustup.rs)) and the Xcode command line tools
 (`xcode-select --install`) are enough. The background image
 (`[background] image`) is not drawn on macOS yet.
+
+On Windows, raterm does not run natively ([WSL](Spec-WSL)): it runs in
+WSL2, whose WSLg shows its window on the Windows desktop (Windows 11, or
+Windows 10 21H2 and later). In WSL's Ubuntu, install it as on Ubuntu, plus
+`xdg-utils`, and have links open in Windows' default browser:
+
+```sh
+sudo apt install xdg-utils
+echo 'export BROWSER=explorer.exe' >> ~/.profile
+```
 
 ## Installing
 

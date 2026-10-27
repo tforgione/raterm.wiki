@@ -17,6 +17,7 @@ feature beyond it is written here first. It spans several pages:
   on the grid.
 - [macOS](Spec-macOS): the native macOS view, and the traits the view is
   written against on both platforms.
+- [WSL](Spec-WSL): no native Windows; raterm runs in WSL, through WSLg.
 
 ## Context and goal
 
@@ -143,7 +144,7 @@ M2 is the core of the value; if M1 takes too long, a degraded M1 is accepted
   blocks ([Graphics](Spec-Graphics)).
 - Ligatures, GPU rendering, Alacritty's performance: drawing on the CPU with
   Cairo and Pango is accepted as a ceiling.
-- Windows.
+- Windows natively: raterm runs in WSL ([WSL](Spec-WSL)).
 - Running JavaScript in rich blocks, interactive widgets sending events back
   to the program: v1 is read-only, a security decision as much as a scope one.
 - Predefined themes beyond the default dark one: `[colors]` is enough.
