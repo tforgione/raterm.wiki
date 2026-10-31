@@ -115,6 +115,7 @@ default shortcuts:
 [keys]
 "ctrl+shift+e" = "new_window"           # an action
 "f13" = { send = "\u001b[25~" }         # text sent to the program, as if typed
+"ctrl+shift+t" = { command = ["clone-terminal"] }  # a program to start
 "shift+insert" = "none"                 # removes a default shortcut
 ```
 
@@ -125,6 +126,10 @@ they type (`c`, `=`, `+`, `-`) or their name in lowercase (`pageup`,
 `backspace`, `space`, `arrowup`, `f1`...). Digits are matched by position on
 the keyboard (`ctrl+0` works on AZERTY too), and numeric keypad keys are named
 `numpad0` to `numpad9`, `numpadenter`, `numpadadd`, etc.
+
+A `command` is a program and its arguments, started in the shell's current
+directory without a shell (no `~`, variables or quotes to expand) and
+detached from raterm.
 
 Actions:
 

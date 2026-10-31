@@ -107,9 +107,17 @@ notch.
 ## New windows
 
 The `new_window` action (not bound by default) opens another raterm window in
-the current directory of the shell, like alacritty's `clone-terminal`:
+the current directory of the shell:
 
 ```toml
 [keys]
 "ctrl+shift+e" = "new_window"
+```
+
+To clone more than the directory (an ssh session, say), bind the key to a
+script instead, which starts in the same directory:
+
+```toml
+[keys]
+"ctrl+shift+e" = { command = ["clone-terminal"] }
 ```

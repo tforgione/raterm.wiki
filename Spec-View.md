@@ -141,8 +141,9 @@ it changed.
 - **Keys**: GTK key events, encoded as sequences (arrows, F1-F12, Ctrl,
   Alt, application cursor mode), with a `GtkIMContext` for dead
   keys and input methods. Shortcuts (copy, paste, search, zoom, pages, a new
-  window) are configurable (see [Configuration](Configuration)); a key
-  without a shortcut goes to the program. Typing scrolls back to the end of
+  window, a command to start) are configurable (see
+  [Configuration](Configuration)); a key without a shortcut goes to the
+  program. Typing scrolls back to the end of
   the flow.
 - **Paste** goes through the core, to honor bracketed paste.
 - **Mouse**: when the program asks for it, clicks, drags or any motion, and

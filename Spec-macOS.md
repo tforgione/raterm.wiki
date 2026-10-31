@@ -53,8 +53,8 @@ toolkit:
   CSP of the document is the same, and only a click opens a link.
 - **`system`**: the **`Clipboard`** trait (the primary selection only where
   there is one, Linux), and opening a link (`xdg-open` on Linux, `open` on
-  macOS, http, https and mailto only) or a new window. The working directory
-  of the shell, for the new window, is the core's (`pty`: `/proc/PID/cwd`
+  macOS, http, https and mailto only), a new window or a command bound to a
+  key. The working directory of the shell, where both start, is the core's (`pty`: `/proc/PID/cwd`
   on Linux, `proc_pidinfo` on macOS).
 - **`keys`**: keys and modifiers of the view's own (`Key`, `Mods`), which
   each backend translates from its toolkit's events (GDK's on Linux, tao's
