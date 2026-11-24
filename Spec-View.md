@@ -159,12 +159,14 @@ it changed.
   (triple click), drawn by the view, copied to the clipboard and set as the
   primary selection. Dragged above or below the view, the selection scrolls
   the flow toward the pointer as long as the button is held there, a row
-  per tick (40 ms) then a row more every 300 ms, up to 8: on time, not on
+  per tick (40 ms) then a row more every 300 ms, up to
+  `selection_scroll_max` lines a second (200, 8 a tick): on time, not on
   how far the pointer is, as a window at the bottom of the screen leaves no
-  room below it. The selection follows to the edge. Ctrl+drag selects a block, as in
-  alacritty, foot and VTE: the same columns of each row of the view between the two cells, both
-  included, copied as a line per row without its trailing blanks; with
-  Shift too over a program that has the mouse (a panel of a TUI). A
+  room below it. The selection follows to the edge. Ctrl+drag selects a
+  block, as in alacritty, foot and VTE: the same columns of each row of the
+  view between the two cells, both included, copied as a line per row
+  without its trailing blanks; with Shift too over a program that has the
+  mouse (a panel of a TUI). A
   selection spanning a block copies the block's text. Inside a block, the
   web view selects, in the same colors; one selection at a time, a new one
   clears the others. Later, and the best for the user

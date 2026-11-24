@@ -17,6 +17,7 @@ not go unnoticed.
 | `scrollback` | integer | unbounded | lines and rich blocks kept in the scrollback |
 | `bold_is_bright` | bool | `false` | bold text in one of the 8 normal colors uses its bright variant |
 | `dynamic_title` | bool | `true` | the window title follows the title set by programs (OSC 0/2) |
+| `selection_scroll_max` | integer | `200` | lines a second the view scrolls at most while a selection is dragged above or below it; it starts at 25 and speeds up the longer the pointer stays out |
 | `font.family` | string | `"monospace"` | font family, as fontconfig names it |
 | `font.size` | number | `10.5` | font size, in points |
 | `cursor.style` | string | `"block"` | `block`, `bar` or `underline` |
@@ -56,6 +57,7 @@ A complete example:
 scrollback = 20000
 bold_is_bright = true
 dynamic_title = false
+selection_scroll_max = 100
 
 [font]
 family = "UbuntuMono Nerd Font"
